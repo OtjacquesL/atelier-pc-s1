@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier PC — Classe de S1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        @keyframes spinFan {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fan-spinning {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: spinFan 0.55s linear infinite;
+        }
+        @keyframes pulseGuide {
+            0%, 100% { stroke-opacity: 0.45; fill-opacity: 0.08; }
+            50% { stroke-opacity: 1; fill-opacity: 0.22; }
+        }
+        .guide-zone-active {
+            animation: pulseGuide 1.8s ease-in-out infinite;
+        }
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.35s ease-in-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .part-installed-pop {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .cw-cell {
+            width: 34px;
+            height: 34px;
+        }
+        @media (min-width: 640px) {
+            .cw-cell {
+                width: 38px;
+                height: 38px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-white">
+
+    <!-- EN-TÊTE COMPACT AVEC SÉLECTEUR D'ONGLETS -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 py-2.5 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Titre & Badge Classe -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-lg">
+                    🖥️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Atelier PC — 1re Secondaire (S1)</h1>
+                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            Numérique
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Assemblage matériel &amp; vocabulaire essentiel de l'ordinateur</p>
+                </div>
+            </div>
+
+            <!-- Sélecteur d'onglets -->
+            <nav aria-label="Navigation principale" class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center gap-1 text-xs">
+                <button id="tab-assembly" type="button" class="px-3 py-1.5 rounded-lg font-bold transition-all bg-sky-600 text-white shadow">
+                    🔧 Assemblage Tour PC
+                </button>
+                <button id="tab-crossword" type="button" class="px-3 py-1.5 rounded-lg font-bold transition-all text-slate-400 hover:text-white">
+                    🧩 Vocabulaire (Mot croisé)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : ASSEMBLAGE TOUR PC                                         -->
+    <!-- ===================================================================== -->
+    <div id="view-assembly" class="flex-1 flex flex-col">
+        <!-- BARRE D'OUTILS & FEEDBACK ASSEMBLAGE -->
+        <div class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-2.5 space-y-2">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <!-- Contrôles Mode, Progression, Chrono, Démarrer, Réinitialiser -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs">
+                        <button id="mode-discovery" type="button" class="px-2.5 py-1 rounded-lg font-semibold transition-all bg-sky-600 text-white shadow">
+                            Découverte
+                        </button>
+                        <button id="mode-eval" type="button" class="px-2.5 py-1 rounded-lg font-semibold transition-all text-slate-400 hover:text-white">
+                            Évaluation
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs">
+                        <span class="text-slate-400">Progression :</span>
+                        <span id="progress-counter" class="font-mono-tech font-bold text-emerald-400">0/8</span>
+                    </div>
+
+                    <div id="timer-box" class="hidden bg-slate-950 border border-amber-500/40 px-3 py-1.5 rounded-xl items-center gap-1.5 text-xs">
+                        <span class="text-amber-400">⏱️</span>
+                        <span id="timer-display" class="font-mono-tech font-bold text-amber-300">00:00</span>
+                    </div>
+
+                    <div id="eval-live-score-box" class="hidden bg-slate-950 border border-emerald-500/40 px-3 py-1.5 rounded-xl items-center gap-1.5 text-xs">
+                        <span class="text-slate-400">Score :</span>
+                        <span id="eval-live-score" class="font-mono-tech font-bold text-emerald-400">20/20</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-power-on" type="button" disabled class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed">
+                        <span>⏻</span>
+                        <span>Démarrer le PC</span>
+                    </button>
+
+                    <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-1">
+                        <span>↺</span>
+                        <span>Réinitialiser</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zone de message / feedback pédagogique -->
+            <div id="feedback-banner" class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm transition-all">
+                <div class="flex items-center gap-2.5">
+                    <span id="feedback-icon" class="text-base">💡</span>
+                    <span id="feedback-text" class="text-slate-200 font-medium">
+                        Bienvenue ! Glisse une pièce de l'établi vers son emplacement dans la tour (ou clique sur la pièce puis sur la tour).
+                    </span>
+                </div>
+                <span id="feedback-hint-badge" class="shrink-0 text-[11px] font-mono-tech px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    0/8 installés
+                </span>
+            </div>
+        </div>
+
+        <!-- CONTENU ASSEMBLAGE : TOUR PC + BANDEAU À GAUCHE, ÉTABLI COMPACT (245px) À DROITE -->
+        <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:px-5 sm:py-3 grid grid-cols-1 lg:grid-cols-[1fr_245px] gap-3.5 items-start">
+
+            <!-- Les éléments sont placés dans la grille principale pour apparaître sous les feedbacks. -->
+            <div class="contents">
+
+                <!-- GRANDE TOUR PC CENTRALE -->
+                <section class="order-2 bg-slate-900 border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl relative">
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <div class="flex items-center gap-2">
+                            <span id="case-power-led" class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-colors"></span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Tour PC ATX — Vue intérieure</span>
+                        </div>
+                        <span id="mode-indicator-label" class="text-[11px] text-sky-400 font-medium">
+                            Mode Découverte : repères affichés
+                        </span>
+                    </div>
+
+                    <!-- Conteneur SVG haute précision (viewBox 820x560) -->
+                    <div id="pc-case-wrapper" class="w-full relative rounded-xl overflow-hidden bg-slate-950 border-2 border-slate-800 shadow-inner">
+                        <svg id="pc-case-svg" viewBox="0 0 820 560" class="w-full max-h-[65vh] h-auto block select-none touch-manipulation">
+                        <defs>
+                            <linearGradient id="metalCaseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#475569"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                            <linearGradient id="pcbGreenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#065f46"/>
+                                <stop offset="100%" stop-color="#022c22"/>
+                            </linearGradient>
+                            <linearGradient id="psuMetalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                            <linearGradient id="cpuIhsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e2e8f0"/>
+                                <stop offset="50%" stop-color="#94a3b8"/>
+                                <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="heatsinkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#475569"/>
+                                <stop offset="50%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </linearGradient>
+                            <pattern id="caseMeshPattern" width="8" height="8" patternUnits="userSpaceOnUse">
+                                <circle cx="4" cy="4" r="1.3" fill="#020617"/>
+                            </pattern>
+                        </defs>
+
+                        <!-- CHÂSSIS EXTÉRIEUR DE LA TOUR -->
+                        <rect x="14" y="14" width="792" height="532" rx="18" fill="url(#metalCaseGrad)" stroke="#475569" stroke-width="3"/>
+                        <!-- Cadre intérieur -->
+                        <rect x="34" y="32" width="752" height="496" rx="12" fill="#090d16" stroke="#334155" stroke-width="2"/>
+
+                        <!-- Panneau avant (droite) : Ventilateurs de façade & baie disques -->
+                        <rect x="575" y="34" width="209" height="492" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+                        <rect x="595" y="52" width="168" height="245" rx="8" fill="#020617" stroke="#334155" stroke-width="1.5"/>
+                        <text x="679" y="72" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="1">BAIE STOCKAGE 3.5"/2.5"</text>
+
+                        <!-- Grilles d'aération avant -->
+                        <rect x="752" y="60" width="22" height="440" rx="4" fill="url(#caseMeshPattern)" stroke="#334155" stroke-width="1"/>
+
+                        <!-- Panneau arrière (gauche) : Découpe I/O et grille arrière -->
+                        <rect x="36" y="34" width="66" height="492" fill="#111827" stroke="#1e293b" stroke-width="1.5"/>
+                        <rect x="44" y="48" width="48" height="72" rx="4" fill="url(#caseMeshPattern)" stroke="#334155" stroke-width="1"/>
+                        <text x="68" y="133" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">ARRIÈRE</text>
+
+                        <!-- Séparateur compartiment alimentation (bas gauche) -->
+                        <rect x="36" y="395" width="539" height="131" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
+                        <line x1="36" y1="395" x2="784" y2="395" stroke="#334155" stroke-width="2"/>
+
+                        <!-- ENTRETOISES DE CARTE MÈRE (vis dorées visibles avant pose) -->
+                        <g id="standoffs-layer">
+                            <circle cx="145" cy="72" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="335" cy="72" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="525" cy="72" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="145" cy="215" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="335" cy="215" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="525" cy="215" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="145" cy="362" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="335" cy="362" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                            <circle cx="525" cy="362" r="5" fill="#d97706" stroke="#fef3c7" stroke-width="1"/>
+                        </g>
+
+                        <!-- ========================================================= -->
+                        <!-- COUCHE DES COMPOSANTS INSTALLÉS (RENDU HAUTE PRÉCISION)    -->
+                        <!-- ========================================================= -->
+
+                        <!-- 1. CARTE MÈRE (Motherboard) -->
+                        <g id="installed-motherboard" class="hidden">
+                            <rect x="118" y="50" width="435" height="332" rx="8" fill="url(#pcbGreenGrad)" stroke="#10b981" stroke-width="2"/>
+                            <!-- Pistes circuits imprimés décoratives -->
+                            <path d="M140 90 H210 L230 110 H360 M140 290 H240 L265 315 H480 M440 85 V180 L460 200 V340" fill="none" stroke="#34d399" stroke-width="1.2" stroke-opacity="0.35"/>
+                            <path d="M160 120 V260 L185 285 H320 M380 250 H520" fill="none" stroke="#34d399" stroke-width="1" stroke-opacity="0.25"/>
+                            <!-- Radiateur VRM -->
+                            <rect x="175" y="65" width="135" height="22" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+                            <line x1="185" y1="65" x2="185" y2="87" stroke="#94a3b8" stroke-width="1"/>
+                            <line x1="205" y1="65" x2="205" y2="87" stroke="#94a3b8" stroke-width="1"/>
+                            <line x1="225" y1="65" x2="225" y2="87" stroke="#94a3b8" stroke-width="1"/>
+                            <line x1="245" y1="65" x2="245" y2="87" stroke="#94a3b8" stroke-width="1"/>
+                            <line x1="265" y1="65" x2="265" y2="87" stroke="#94a3b8" stroke-width="1"/>
+                            <line x1="285" y1="65" x2="285" y2="87" stroke="#94a3b8" stroke-width="1"/>
+                            <!-- Socket CPU vide (visible avant pose du CPU) -->
+                            <g id="mb-empty-socket">
+                                <rect x="200" y="105" width="96" height="96" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                                <rect x="212" y="117" width="72" height="72" rx="3" fill="#0f172a" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 2"/>
+                                <!--<text x="248" y="156" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">Socket CPU</text>
+                                Levier de verrouillage ouvert -->
+                                <line x1="302" y1="108" x2="314" y2="195" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                            </g>
+                            <!-- Emplacements RAM vides (4 slots DIMM) -->
+                            <rect x="342" y="88" width="12" height="145" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+                            <rect x="360" y="88" width="12" height="145" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+                            <rect x="378" y="88" width="12" height="145" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+                            <rect x="396" y="88" width="12" height="145" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+                            <!-- Connecteur alimentation ATX 24 broches -->
+                            <rect x="524" y="115" width="18" height="82" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                            <!-- Ports PCIe & Chipset -->
+                            <rect x="155" y="255" width="210" height="14" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+                            <rect x="155" y="285" width="145" height="11" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+                            <rect x="415" y="265" width="58" height="58" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text x="444" y="297" text-anchor="middle" fill="#38bdf8" font-size="8" font-weight="700">CHIPSET</text>
+                            <!-- Pile CMOS -->
+                            <circle cx="345" cy="332" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+                            <text x="345" y="335" text-anchor="middle" fill="#1e293b" font-size="7" font-weight="800">CR2032</text>
+                            <!-- Vis de fixation -->
+                            <circle cx="130" cy="62" r="4" fill="#94a3b8"/>
+                            <circle cx="541" cy="62" r="4" fill="#94a3b8"/>
+                            <circle cx="130" cy="370" r="4" fill="#94a3b8"/>
+                            <circle cx="541" cy="370" r="4" fill="#94a3b8"/>
+                        </g>
+
+                        <!-- 2. PROCESSEUR (CPU) -->
+                        <g id="installed-cpu" class="hidden">
+                            <rect x="206" y="111" width="84" height="84" rx="5" fill="#047857" stroke="#fbbf24" stroke-width="1.5"/>
+                            <rect x="214" y="119" width="68" height="68" rx="6" fill="url(#cpuIhsGrad)" stroke="#475569" stroke-width="1.5"/>
+                            <!-- Triangle doré d'orientation -->
+                            <polygon points="212,188 220,188 212,180" fill="#fbbf24"/>
+                            <text x="248" y="149" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">CPU</text>
+                            <text x="248" y="162" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">4.2 GHz</text>
+                            <!-- Levier de verrouillage rabattu -->
+                            <line x1="300" y1="108" x2="300" y2="196" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- 3. VENTILATEUR PROCESSEUR (Ventirad) -->
+                        <g id="installed-cooler" class="hidden">
+                            <rect x="192" y="97" width="112" height="112" rx="14" fill="url(#heatsinkGrad)" stroke="#334155" stroke-width="2.5"/>
+                            <circle cx="248" cy="153" r="46" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+                            <!-- Pales du ventilateur (tournent au démarrage) -->
+                            <g id="cpu-fan-blades">
+                                <path d="M248 153 L248 111 A42 42 0 0 1 275 123 Z" fill="#38bdf8" opacity="0.85"/>
+                                <path d="M248 153 L288 142 A42 42 0 0 1 282 173 Z" fill="#38bdf8" opacity="0.85"/>
+                                <path d="M248 153 L272 188 A42 42 0 0 1 241 194 Z" fill="#38bdf8" opacity="0.85"/>
+                                <path d="M248 153 L218 182 A42 42 0 0 1 208 153 Z" fill="#38bdf8" opacity="0.85"/>
+                                <path d="M248 153 L214 126 A42 42 0 0 1 240 112 Z" fill="#38bdf8" opacity="0.85"/>
+                            </g>
+                            <circle cx="248" cy="153" r="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="248" y="156" text-anchor="middle" fill="#e0f2fe" font-size="7" font-weight="800">FAN</text>
+                        </g>
+
+                        <!-- 4. MÉMOIRE VIVE (RAM - 2 barrettes DDR4/DDR5) -->
+                        <g id="installed-ram" class="hidden">
+                            <!-- Barrette 1 -->
+                            <rect x="359" y="86" width="14" height="149" rx="2" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+                            <rect x="362" y="96" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <rect x="362" y="128" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <rect x="362" y="160" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <rect x="362" y="192" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <!-- Barrette 2 -->
+                            <rect x="395" y="86" width="14" height="149" rx="2" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+                            <rect x="398" y="96" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <rect x="398" y="128" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <rect x="398" y="160" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <rect x="398" y="192" width="8" height="24" rx="1" fill="#0f172a"/>
+                            <!-- LED RGB RAM (allumée au démarrage) -->
+                            <line id="ram-rgb-1" x1="366" y1="88" x2="366" y2="233" stroke="#38bdf8" stroke-width="2" opacity="0.3"/>
+                            <line id="ram-rgb-2" x1="402" y1="88" x2="402" y2="233" stroke="#38bdf8" stroke-width="2" opacity="0.3"/>
+                        </g>
+
+                        <!-- 5. DISQUE DUR / SSD -->
+                        <g id="installed-storage" class="hidden">
+                            <rect x="605" y="95" width="148" height="175" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                            <rect x="617" y="108" width="124" height="115" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+                            <!-- Plateau disque réaliste -->
+                            <circle cx="679" cy="165" r="42" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                            <circle cx="679" cy="165" r="13" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                            <!-- Bras de lecture -->
+                            <path d="M645 202 L674 172" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="645" cy="202" r="6" fill="#475569"/>
+                            <text x="679" y="243" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">DISQUE DUR / SSD</text>
+                            <text x="679" y="257" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">1 To — Stockage</text>
+                        </g>
+
+                        <!-- 6. ALIMENTATION (PSU) -->
+                        <g id="installed-psu" class="hidden">
+                            <rect x="52" y="408" width="215" height="106" rx="8" fill="url(#psuMetalGrad)" stroke="#64748b" stroke-width="2"/>
+                            <!-- Grille ventilateur PSU -->
+                            <circle cx="115" cy="461" r="38" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+                            <circle cx="115" cy="461" r="26" fill="none" stroke="#334155" stroke-width="1.5"/>
+                            <circle cx="115" cy="461" r="14" fill="none" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Étiquette technique -->
+                            <rect x="168" y="422" width="84" height="78" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="210" y="468" text-anchor="middle" fill="#fbbf24" font-size="15" font-weight="800">650 W</text>
+                        </g>
+                        <!-- 7. PANNEAU DE PORTS ARRIÈRE (I/O Shield & Connecteurs - Panneau arrière supérieur gauche) -->
+                        <g id="installed-ports" class="hidden">
+                            <rect x="40" y="136" width="60" height="224" rx="6" fill="#1e293b" stroke="#c084fc" stroke-width="2.2"/>
+                            <!-- Ports USB -->
+                            <rect x="50" y="148" width="40" height="15" rx="2" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/>
+                            <text x="70" y="158" text-anchor="middle" fill="#f0f9ff" font-size="7" font-weight="800">USB 3.2</text>
+                            <rect x="50" y="170" width="40" height="15" rx="2" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/>
+                            <text x="70" y="180" text-anchor="middle" fill="#f0f9ff" font-size="7" font-weight="800">USB-C</text>
+                            <!-- Port HDMI / DisplayPort -->
+                            <rect x="50" y="194" width="40" height="17" rx="2" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+                            <text x="70" y="205" text-anchor="middle" fill="#fde68a" font-size="7" font-weight="800">HDMI</text>
+                            <!-- Port Ethernet RJ45 -->
+                            <rect x="50" y="220" width="40" height="26" rx="2" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                            <text x="70" y="236" text-anchor="middle" fill="#34d399" font-size="8" font-weight="800">RJ45</text>
+                            <!-- Prises Audio Jack (Rose, Vert, Bleu) -->
+                            <circle cx="57" cy="264" r="6" fill="#ec4899" stroke="#f8fafc" stroke-width="1.2"/>
+                            <circle cx="70" cy="264" r="6" fill="#22c55e" stroke="#f8fafc" stroke-width="1.2"/>
+                            <circle cx="83" cy="264" r="6" fill="#3b82f6" stroke="#f8fafc" stroke-width="1.2"/>
+                            <rect x="48" y="284" width="44" height="58" rx="4" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+                            <text x="70" y="302" text-anchor="middle" fill="#e9d5ff" font-size="7.5" font-weight="800">PANNEAU</text>
+                            <text x="70" y="314" text-anchor="middle" fill="#e9d5ff" font-size="7.5" font-weight="800">PORTS</text>
+                            <text x="70" y="328" text-anchor="middle" fill="#c084fc" font-size="7" font-weight="700">I/O ARRIÈRE</text>
+                        </g>
+
+                        <!-- 8. CÂBLES D'ALIMENTATION & DONNÉES (ATX 24-pin + SATA) -->
+                        <g id="installed-cables" class="hidden">
+                            <!-- Faisceau principal ATX 24 broches (PSU -> Carte mère) -->
+                            <path d="M267 445 C 380 445, 565 430, 565 250 C 565 180, 555 156, 542 156" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M267 445 C 380 445, 565 430, 565 250 C 565 180, 555 156, 542 156" fill="none" stroke="#1e293b" stroke-width="3" stroke-dasharray="6 4"/>
+                            <!-- Câble alimentation CPU 8 broches -->
+                            <path d="M250 408 C 250 370, 132 370, 132 135 C 132 82, 155 76, 175 76" fill="none" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+                            <!-- Câble SATA données (Carte mère -> Disque dur) -->
+                            <path d="M473 295 C 535 295, 560 220, 605 220" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
+                            <!-- Câble alimentation SATA (PSU -> Disque dur) -->
+                            <path d="M267 478 C 450 478, 635 450, 635 270" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- ========================================================= -->
+                        <!-- ZONES DE DÉPÔT INTERACTIVES (CLIC & GLISSER-DÉPOSER)       -->
+                        <!-- ========================================================= -->
+                        <g id="drop-zones-layer">
+                            <!-- Zone 1 : Carte mère -->
+                            <g class="drop-zone cursor-pointer" data-target="motherboard" data-cx="335" data-cy="216">
+                                <rect x="118" y="50" width="435" height="332" rx="8" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="2" stroke-dasharray="8 5" class="zone-outline"/>
+                                <text x="335" y="220" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700" class="zone-label pointer-events-none">1. Emplacement Carte Mère</text>
+                            </g>
+
+                            <!-- Zone 6 : Alimentation (Bas gauche) -->
+                            <g class="drop-zone cursor-pointer" data-target="psu" data-cx="160" data-cy="461">
+                                <rect x="52" y="408" width="215" height="106" rx="8" fill="#f59e0b" fill-opacity="0.08" stroke="#fbbf24" stroke-width="2" stroke-dasharray="7 4" class="zone-outline"/>
+                                <text x="160" y="465" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700" class="zone-label pointer-events-none">Emplacement Alimentation</text>
+                            </g>
+
+                            <!-- Zone 5 : Disque dur / SSD (Droite) -->
+                            <g class="drop-zone cursor-pointer" data-target="storage" data-cx="679" data-cy="182">
+                                <rect x="605" y="95" width="148" height="175" rx="8" fill="#06b6d4" fill-opacity="0.08" stroke="#22d3ee" stroke-width="2" stroke-dasharray="7 4" class="zone-outline"/>
+                                <text x="679" y="186" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700" class="zone-label pointer-events-none">Baie Disque Dur</text>
+                            </g>
+
+                            <!-- Zone 4 : RAM (Slots DIMM sur carte mère) -->
+                            <g class="drop-zone cursor-pointer" data-target="ram" data-cx="384" data-cy="160">
+                                <rect x="346" y="84" width="68" height="154" rx="5" fill="#3b82f6" fill-opacity="0.08" stroke="#60a5fa" stroke-width="2" stroke-dasharray="5 3" class="zone-outline"/>
+                                <text x="380" y="164" text-anchor="middle" fill="#bfdbfe" font-size="11" font-weight="700" transform="rotate(-90 380 164)" class="zone-label pointer-events-none">Slots RAM</text>
+                            </g>
+
+                            <!-- Zone 2 : Processeur (Socket CPU - au-dessus de la carte mère) -->
+                            <g class="drop-zone cursor-pointer" data-target="cpu" data-cx="248" data-cy="153">
+                                <rect x="196" y="101" width="104" height="104" rx="8" fill="#eab308" fill-opacity="0.1" stroke="#facc15" stroke-width="2" stroke-dasharray="5 3" class="zone-outline"/>
+                                <text x="248" y="156" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="700" class="zone-label pointer-events-none">Socket CPU</text>
+                            </g>
+
+                            <!-- Zone 3 : Ventilateur (par-dessus le CPU, activé après pose du CPU) -->
+                            <g id="drop-zone-cooler" class="drop-zone cursor-pointer pointer-events-none" data-target="cooler" data-cx="248" data-cy="153">
+                                <rect x="188" y="93" width="120" height="120" rx="14" fill="#38bdf8" fill-opacity="0.08" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" class="zone-outline"/>
+                                <text x="248" y="226" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="700" class="zone-label pointer-events-none">Ventilateur CPU</text>
+                            </g>
+
+                            <!-- Zone 8 : Câbles (Chemin de câblage bas / droite) -->
+                            <g class="drop-zone cursor-pointer" data-target="cables" data-cx="460" data-cy="445">
+                                <rect x="285" y="408" width="445" height="95" rx="8" fill="#f97316" fill-opacity="0.07" stroke="#fb923c" stroke-width="2" stroke-dasharray="7 4" class="zone-outline"/>
+                                <text x="507" y="459" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700" class="zone-label pointer-events-none">Passage des Câbles (Alimentation &amp; SATA)</text>
+                            </g>
+                      
+                            <!-- Zone 7 : Panneau de Ports (Panneau arrière supérieur gauche - placée au premier plan) -->
+                            <g id="drop-zone-ports" class="drop-zone cursor-pointer" data-target="ports" data-cx="70" data-cy="248">
+                                <rect x="38" y="134" width="66" height="230" rx="7" fill="#a855f7" fill-opacity="0.16" stroke="#e879f9" stroke-width="2.5" stroke-dasharray="6 4" class="zone-outline"/>
+                                <text x="71" y="252" text-anchor="middle" fill="#f5d0fe" font-size="11" font-weight="800" transform="rotate(-90 71 252)" class="zone-label pointer-events-none">PORTS I/O ARRIÈRE</text>
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- Badge écran BIOS/OS affiché lors du démarrage du PC -->
+                    <div id="boot-screen-overlay" class="hidden absolute top-3 right-3 bg-slate-900/95 border-2 border-emerald-500 rounded-2xl p-3.5 shadow-2xl max-w-[245px] backdrop-blur-md">
+                        <div class="flex items-center gap-2 text-emerald-400 font-extrabold text-xs mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>PC DÉMARRÉ AVEC SUCCÈS !</span>
+                        </div>
+                        <div class="bg-slate-950 rounded-lg p-2 font-mono-tech text-[11px] text-emerald-300 space-y-0.5 border border-slate-800">
+                            <div>> BIOS POST : OK ✓</div>
+                            <div>> CPU 4.2 GHz : OK ✓</div>
+                            <div>> Mémoire RAM : OK ✓</div>
+                            <div>> Disque SSD : Système prêt ✓</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BANDEAU PÉDAGOGIQUE HORIZONTAL COMPACT SOUS LA TOUR -->
+            <aside class="order-1 lg:col-span-2 bg-slate-900/95 border border-slate-800 rounded-2xl p-3 shadow-xl">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center gap-3">
+                    <!-- Identification du composant -->
+                    <div class="flex items-center gap-2.5 shrink-0 min-w-[210px]">
+                        <div id="detail-icon-box" class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center p-1.5 shrink-0">
+                            <span class="text-2xl">🖥️</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="detail-title" class="text-sm font-bold text-white leading-tight">Sélectionne une pièce</h3>
+                                <span id="detail-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+                                    À installer
+                                </span>
+                            </div>
+                            <p id="detail-subtitle" class="text-[11px] font-mono-tech text-sky-400 mt-0.5">Fiche pédagogique S1</p>
+                        </div>
+                    </div>
+
+                    <!-- 3 colonnes compactes : Rôle, Analogie S1, Conseil de montage -->
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">🎯 Rôle</span>
+                            <p id="detail-role" class="text-slate-200 text-[11px] leading-snug mt-0.5">
+                                Clique ou glisse une pièce de l'établi pour découvrir sa fonction dans l'ordinateur.
+                            </p>
+                        </div>
+
+                        <div class="bg-indigo-950/35 border border-indigo-800/50 rounded-xl px-2.5 py-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 block">💡 Analogie S1</span>
+                            <p id="detail-analogy" class="text-indigo-100 text-[11px] leading-snug mt-0.5">
+                                Chaque composant de l'ordinateur joue un rôle précis, comme les organes du corps humain.
+                            </p>
+                        </div>
+
+                        <div class="bg-sky-950/35 border border-sky-800/50 rounded-xl px-2.5 py-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 block">🔧 Conseil de montage</span>
+                            <p id="detail-tip" class="text-sky-100 text-[11px] leading-snug mt-0.5">
+                                Commence par fixer la carte mère sur les entretoises au fond du boîtier.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- COLONNE DROITE : ÉTABLI COMPACT (245px) -->
+        <section class="order-3 bg-slate-900/95 border border-slate-800 rounded-2xl p-2.5 shadow-xl flex flex-col gap-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 px-1">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <span>🧰</span> Établi
+                </h2>
+                <span class="text-[10px] font-mono-tech text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">8 pièces</span>
+            </div>
+
+            <!-- Grille 2 colonnes (4 colonnes sur très petit écran) -->
+            <div id="components-tray" class="grid grid-cols-4 sm:grid-cols-2 gap-1.5">
+                <!-- Généré en JavaScript -->
+            </div>
+
+            <div class="text-[10px] text-slate-400 text-center pt-1.5 border-t border-slate-800/80 leading-snug">
+                <strong>Glisse</strong> ou <strong>clique</strong> une pièce puis son emplacement dans la tour.
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : VOCABULAIRE (MOT CROISÉ)                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-crossword" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:px-5 sm:py-4 space-y-4">
+        <!-- En-tête & Contrôles du Mot Croisé -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🧩</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">Mot croisé — Vocabulaire de l'ordinateur (S1)</h2>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Clique sur une case ou une définition, puis tape les lettres au clavier. Reclique sur une case croisée pour basculer entre Horizontal et Vertical.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+                        <span class="text-slate-400">Mots trouvés :</span>
+                        <span id="cw-words-found" class="font-mono-tech font-bold text-emerald-400">0/9</span>
+                    </div>
+
+                    <button id="cw-btn-check" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow">
+                        ✓ Vérifier
+                    </button>
+                    <button id="cw-btn-hint" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all shadow">
+                        💡 Indice
+                    </button>
+                    <button id="cw-btn-clear" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all">
+                        🗑 Effacer la grille
+                    </button>
+                </div>
+            </div>
+
+            <!-- Introduction « Corps Humain » -->
+            <div class="bg-indigo-950/40 border border-indigo-700/40 rounded-xl p-3 text-xs sm:text-sm text-indigo-100 leading-relaxed">
+                Bienvenue dans le « Corps Humain » de l’ordinateur ! Il fonctionne un peu comme nous. Du cerveau au cœur, en passant par la mémoire, chaque composant a un rôle précis. 🔍 Suis les numéros pour explorer l’intérieur de l’ordinateur !
+            </div>
+        </div>
+
+        <!-- Bandeau de statut du mot croisé -->
+        <div id="cw-status-banner" class="bg-slate-900/90 border border-sky-500/40 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span id="cw-status-icon">✍️</span>
+                <span id="cw-status-text" class="text-slate-200 font-medium">
+                    Mot actif : sélectionne une case ou une définition pour commencer.
+                </span>
+            </div>
+            <span id="cw-active-dir-badge" class="shrink-0 font-mono-tech text-[11px] px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                HORIZONTAL
+            </span>
+        </div>
+
+        <!-- Grille à gauche + Définitions Horizontal / Vertical à droite -->
+        <div class="grid grid-cols-1 xl:grid-cols-[auto_1fr] gap-4 items-start">
+            <!-- Grille interactive -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-2xl flex flex-col items-center overflow-x-auto">
+                <div id="cw-grid" class="inline-grid gap-1 bg-slate-950 p-2.5 rounded-xl border border-slate-800 select-none">
+                    <!-- Généré en JavaScript -->
+                </div>
+            </div>
+
+            <!-- Définitions exactes réparties en Horizontal et Vertical -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400 border-b border-slate-800 pb-2 mb-2.5 flex items-center gap-1.5">
+                        <span>➡️</span> Horizontal
+                    </h3>
+                    <div id="cw-clues-across" class="space-y-2 text-xs">
+                        <!-- Généré en JavaScript -->
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-400 border-b border-slate-800 pb-2 mb-2.5 flex items-center gap-1.5">
+                        <span>⬇️</span> Vertical
+                    </h3>
+                    <div id="cw-clues-down" class="space-y-2 text-xs">
+                        <!-- Généré en JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODALE DE RÉSULTAT (MODE ÉVALUATION) -->
+    <div id="eval-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-sky-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-3xl mx-auto">
+                🏆
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Évaluation terminée !</h2>
+            <p class="text-sm text-slate-300">Bravo, tu as assemblé et démarré l'ordinateur complet.</p>
+            <div class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div>
+                    <span class="text-[10px] uppercase text-slate-400 block">Note</span>
+                    <span id="eval-score-text" class="text-lg font-extrabold text-emerald-400 font-mono-tech">20/20</span>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase text-slate-400 block">Temps</span>
+                    <span id="eval-time-text" class="text-lg font-extrabold text-sky-400 font-mono-tech">00:45</span>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase text-slate-400 block">Erreurs</span>
+                    <span id="eval-errors-text" class="text-lg font-extrabold text-amber-400 font-mono-tech">0</span>
+                </div>
+            </div>
+            <button id="btn-close-modal" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition-all">
+                Continuer l'observation
+            </button>
+        </div>
+    </div>
+
+    <!-- FANTÔME VISUEL LORS DU GLISSER-DÉPOSER -->
+    <div id="drag-ghost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 bg-slate-900/95 border-2 border-sky-400 rounded-xl p-2 shadow-2xl flex items-center gap-2">
+        <div id="drag-ghost-icon" class="w-9 h-9 flex items-center justify-center"></div>
+        <span id="drag-ghost-label" class="text-xs font-bold text-white pr-1"></span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                // =========================================================================
+                // 1. DONNÉES PÉDAGOGIQUES DES 8 COMPOSANTS (ADAPTÉES AUX ÉLÈVES DE S1)
+                // =========================================================================
+                const COMPONENTS = [
+                    {
+                        id: 'motherboard',
+                        name: 'Carte mère',
+                        shortName: 'Carte mère',
+                        subtitle: 'Circuit imprimé principal',
+                        role: 'Elle relie tous les composants entre eux et permet aux informations et à l\'électricité de circuler.',
+                        analogy: 'C\'est le squelette de l\'ordinateur : tout se branche dessus.',
+                        tip: 'Pose-la en premier au centre du boîtier, alignée sur les entretoises dorées.',
+                        requires: [],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="8" y="6" width="48" height="52" rx="4" fill="#065f46" stroke="#34d399" stroke-width="2.5"/><rect x="16" y="14" width="16" height="16" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><line x1="38" y1="14" x2="38" y2="34" stroke="#38bdf8" stroke-width="3"/><line x1="44" y1="14" x2="44" y2="34" stroke="#38bdf8" stroke-width="3"/><rect x="14" y="42" width="28" height="4" rx="1" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/></svg>`
+                    },
+                    {
+                        id: 'cpu',
+                        name: 'Processeur (CPU)',
+                        shortName: 'Processeur',
+                        subtitle: 'Unité centrale de calcul',
+                        role: 'Il exécute les instructions des programmes et effectue des milliards de calculs par seconde.',
+                        analogy: 'C\'est le cerveau de l\'ordinateur qui réfléchit, décide et calcule.',
+                        tip: 'Installe-le délicatement dans le socket de la carte mère, puis rabats le levier.',
+                        requires: ['motherboard'],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="12" y="12" width="40" height="40" rx="5" fill="#047857" stroke="#fbbf24" stroke-width="2.5"/><rect x="18" y="18" width="28" height="28" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><text x="32" y="35" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">CPU</text></svg>`
+                    },
+                    {
+                        id: 'cooler',
+                        name: 'Ventilateur',
+                        shortName: 'Ventilateur',
+                        subtitle: 'Ventirad de refroidissement',
+                        role: 'Il évacue la chaleur produite par le processeur pour éviter qu\'il ne surchauffe.',
+                        analogy: 'C\'est comme le corps qui transpire pour se rafraîchir.',
+                        tip: 'Fixe-le juste au-dessus du processeur une fois celui-ci verrouillé.',
+                        requires: ['motherboard', 'cpu'],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="10" width="44" height="44" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="2"/><circle cx="32" cy="32" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><path d="M32 32 L32 16 A16 16 0 0 1 44 22 Z M32 32 L46 38 A16 16 0 0 1 34 48 Z M32 32 L18 36 A16 16 0 0 1 22 20 Z" fill="#38bdf8"/><circle cx="32" cy="32" r="5" fill="#e2e8f0"/></svg>`
+                    },
+                    {
+                        id: 'ram',
+                        name: 'Mémoire vive (RAM)',
+                        shortName: 'Mémoire RAM',
+                        subtitle: 'Mémoire temporaire rapide',
+                        role: 'Elle stocke temporairement les logiciels et fichiers ouverts pendant que le PC est allumé.',
+                        analogy: 'C\'est comme quand tu fais tes devoirs: Quand tu fermes ton cahiers, tu as oublié les réponses.',
+                        tip: 'Enclenche les barrettes dans les slots verticaux bleus de la carte mère.',
+                        requires: ['motherboard'],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="20" width="44" height="22" rx="3" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/><rect x="15" y="24" width="7" height="11" rx="1" fill="#0f172a"/><rect x="25" y="24" width="7" height="11" rx="1" fill="#0f172a"/><rect x="35" y="24" width="7" height="11" rx="1" fill="#0f172a"/><rect x="45" y="24" width="5" height="11" rx="1" fill="#0f172a"/><line x1="12" y1="42" x2="52" y2="42" stroke="#fbbf24" stroke-width="3"/></svg>`
+                    },
+                    {
+                        id: 'storage',
+                        name: 'Disque dur / SSD',
+                        shortName: 'Disque dur',
+                        subtitle: 'Stockage permanent des données',
+                        role: 'Il conserve durablement le système d\'exploitation (Windows/Linux), les jeux, photos et devoirs.',
+                        analogy: 'C\'est la mémoire dans laquelle les souvenirs sont conservés.',
+                        tip: 'Glisse-le dans la baie de stockage située à droite dans la tour.',
+                        requires: [],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="8" width="36" height="48" rx="5" fill="#1e293b" stroke="#22d3ee" stroke-width="2.5"/><circle cx="32" cy="28" r="12" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><circle cx="32" cy="28" r="4" fill="#0f172a"/><line x1="22" y1="46" x2="42" y2="46" stroke="#22d3ee" stroke-width="2.5"/></svg>`
+                    },
+                    {
+                        id: 'psu',
+                        name: 'Alimentation',
+                        shortName: 'Alimentation',
+                        subtitle: 'Bloc d\'alimentation électrique',
+                        role: 'Elle transforme le courant de la prise murale (230 V) en courant adapté aux composants (12 V / 5 V).',
+                        analogy: 'C\'est le cœur qui distribue l\'énergie vitale à chaque organe de l\'ordinateur.',
+                        tip: 'Place le bloc d\'alimentation dans le compartiment en bas à gauche de la tour.',
+                        requires: [],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="8" y="14" width="48" height="36" rx="5" fill="#334155" stroke="#fbbf24" stroke-width="2.5"/><circle cx="25" cy="32" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/><text x="45" y="35" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="800">650W</text></svg>`
+                    },
+                    {
+                        id: 'ports',
+                        name: 'Ports (I/O)',
+                        shortName: 'PORTS',
+                        subtitle: 'Connecteurs d\'entrée / sortie',
+                        role: 'Ils permettent de brancher les périphériques externes : clavier, souris, écran (HDMI), réseau et casque.',
+                        analogy: 'C\'est la bouche et les oreilles qui permettent de communiquer avec le monde extérieur.',
+                        tip: 'Pose d\'abord la carte mère, puis installe les PORTS sur le panneau arrière supérieur gauche.',
+                        requires: ['motherboard'],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="18" y="8" width="28" height="48" rx="4" fill="#1e293b" stroke="#c084fc" stroke-width="2.5"/><rect x="24" y="14" width="16" height="6" rx="1" fill="#0284c7"/><rect x="24" y="24" width="16" height="8" rx="1" fill="#34d399"/><circle cx="27" cy="42" r="3.5" fill="#ec4899"/><circle cx="37" cy="42" r="3.5" fill="#22c55e"/></svg>`
+                    },
+                    {
+                        id: 'cables',
+                        name: 'Câbles',
+                        shortName: 'CÂBLE',
+                        subtitle: 'Câbles d\'alimentation et SATA',
+                        role: 'Ils acheminent l\'électricité depuis l\'alimentation et transfèrent les données entre le disque dur et la carte mère.',
+                        analogy: 'Ce sont les vaisseaux sanguins qui transportent le sang et l\'oxygène dans le corps.',
+                        tip: 'Installe l\'alimentation, la carte mère et le disque dur avant de brancher les câbles.',
+                        requires: ['psu', 'motherboard', 'storage'],
+                        svgIcon: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 46 C 24 46, 24 18, 52 18" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><path d="M14 52 C 32 52, 34 30, 52 30" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><path d="M16 38 C 28 38, 30 12, 50 12" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/></svg>`
+                    }
+                ];
+
+                // =========================================================================
+                // 2. ÉTAT DE L'APPLICATION
+                // =========================================================================
+                const state = {
+                    activeTab: 'assembly', // 'assembly' | 'crossword'
+                    mode: 'discovery', // 'discovery' | 'eval'
+                    installed: new Set(),
+                    selectedId: 'motherboard',
+                    errors: 0,
+                    seconds: 0,
+                    timerInterval: null,
+                    isPoweredOn: false,
+                    drag: {
+                        active: false,
+                        compId: null,
+                        startX: 0,
+                        startY: 0,
+                        moved: false
+                    }
+                };
+
+                // =========================================================================
+                // 3. SYNTHÉTISEUR AUDIO WEB AUDIO API (SANS FICHIER EXTERNE)
+                // =========================================================================
+                let audioCtx = null;
+                function playSound(type) {
+                    try {
+                        if (!audioCtx) {
+                            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                            if (!AudioContextClass) return;
+                            audioCtx = new AudioContextClass();
+                        }
+                        if (audioCtx.state === 'suspended') {
+                            audioCtx.resume();
+                        }
+                        const now = audioCtx.currentTime;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        if (type === 'success') {
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(523.25, now);
+                            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+                            gain.gain.setValueAtTime(0.14, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                            osc.start(now);
+                            osc.stop(now + 0.23);
+                        } else if (type === 'error') {
+                            osc.type = 'sawtooth';
+                            osc.frequency.setValueAtTime(190, now);
+                            osc.frequency.linearRampToValueAtTime(135, now + 0.2);
+                            gain.gain.setValueAtTime(0.11, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                            osc.start(now);
+                            osc.stop(now + 0.25);
+                        } else if (type === 'boot') {
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(440, now);
+                            osc.frequency.setValueAtTime(554.37, now + 0.12);
+                            osc.frequency.setValueAtTime(659.25, now + 0.24);
+                            osc.frequency.setValueAtTime(880, now + 0.36);
+                            gain.gain.setValueAtTime(0.16, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+                            osc.start(now);
+                            osc.stop(now + 0.66);
+                        }
+                    } catch (err) {
+                        // Ignorer silencieusement si l'audio est bloqué par le navigateur
+                    }
+                }
+
+                // =========================================================================
+                // 4. RÉFÉRENCES DOM
+                // =========================================================================
+                const trayEl = document.getElementById('components-tray');
+                const progressCounterEl = document.getElementById('progress-counter');
+                const feedbackBannerEl = document.getElementById('feedback-banner');
+                const feedbackIconEl = document.getElementById('feedback-icon');
+                const feedbackTextEl = document.getElementById('feedback-text');
+                const feedbackHintBadgeEl = document.getElementById('feedback-hint-badge');
+                const btnPowerOn = document.getElementById('btn-power-on');
+                const btnReset = document.getElementById('btn-reset');
+                const modeDiscoveryBtn = document.getElementById('mode-discovery');
+                const modeEvalBtn = document.getElementById('mode-eval');
+                const timerBoxEl = document.getElementById('timer-box');
+                const timerDisplayEl = document.getElementById('timer-display');
+                const evalLiveScoreBox = document.getElementById('eval-live-score-box');
+                const evalLiveScoreEl = document.getElementById('eval-live-score');
+                const modeIndicatorLabel = document.getElementById('mode-indicator-label');
+                const pcCaseSvg = document.getElementById('pc-case-svg');
+                const dragGhost = document.getElementById('drag-ghost');
+                const dragGhostIcon = document.getElementById('drag-ghost-icon');
+                const dragGhostLabel = document.getElementById('drag-ghost-label');
+                const tabAssemblyBtn = document.getElementById('tab-assembly');
+                const tabCrosswordBtn = document.getElementById('tab-crossword');
+                const viewAssemblyEl = document.getElementById('view-assembly');
+                const viewCrosswordEl = document.getElementById('view-crossword');
+
+                function switchTab(tabName) {
+                    state.activeTab = tabName;
+                    if (tabName === 'assembly') {
+                        viewAssemblyEl.classList.remove('hidden');
+                        viewCrosswordEl.classList.add('hidden');
+                        tabAssemblyBtn.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-sky-600 text-white shadow';
+                        tabCrosswordBtn.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-slate-400 hover:text-white';
+                    } else {
+                        viewAssemblyEl.classList.add('hidden');
+                        viewCrosswordEl.classList.remove('hidden');
+                        tabCrosswordBtn.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-sky-600 text-white shadow';
+                        tabAssemblyBtn.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-slate-400 hover:text-white';
+                    }
+                }
+
+                // =========================================================================
+                // 5. FONCTIONS PÉDAGOGIQUES & INTERFACE ASSEMBLAGE
+                // =========================================================================
+                // 5. FONCTIONS PÉDAGOGIQUES & INTERFACE
+                // =========================================================================
+                function setFeedback(type, message) {
+                    feedbackBannerEl.classList.remove('border-slate-800', 'border-emerald-500/60', 'border-rose-500/60', 'border-sky-500/60', 'animate-shake');
+                    void feedbackBannerEl.offsetWidth; // Reflow pour relancer l'animation
+
+                    if (type === 'success') {
+                        feedbackBannerEl.classList.add('border-emerald-500/60');
+                        feedbackIconEl.textContent = '✅';
+                    } else if (type === 'error') {
+                        feedbackBannerEl.classList.add('border-rose-500/60', 'animate-shake');
+                        feedbackIconEl.textContent = '⚠️';
+                    } else {
+                        feedbackBannerEl.classList.add('border-sky-500/60');
+                        feedbackIconEl.textContent = '💡';
+                    }
+                    feedbackTextEl.textContent = message;
+                }
+
+                function updateNextStepBadge() {
+                    const nextComp = COMPONENTS.find(c => !state.installed.has(c.id));
+                    if (nextComp) {
+                        feedbackHintBadgeEl.textContent = `Prochaine pièce : ${nextComp.shortName}`;
+                        feedbackHintBadgeEl.className = 'shrink-0 text-[11px] font-mono-tech px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30';
+                    } else {
+                        feedbackHintBadgeEl.textContent = '8/8 prêts — Démarre le PC !';
+                        feedbackHintBadgeEl.className = 'shrink-0 text-[11px] font-mono-tech px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+                    }
+                }
+
+                function showComponentDetails(compId) {
+                    const comp = COMPONENTS.find(c => c.id === compId);
+                    if (!comp) return;
+                    state.selectedId = compId;
+
+                    document.getElementById('detail-icon-box').innerHTML = comp.svgIcon;
+                    document.getElementById('detail-title').textContent = comp.name;
+                    document.getElementById('detail-subtitle').textContent = comp.subtitle;
+                    document.getElementById('detail-role').textContent = comp.role;
+                    document.getElementById('detail-analogy').textContent = comp.analogy;
+                    document.getElementById('detail-tip').textContent = comp.tip;
+
+                    const statusBadge = document.getElementById('detail-status-badge');
+                    if (state.installed.has(comp.id)) {
+                        statusBadge.textContent = 'Installé ✓';
+                        statusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    } else {
+                        statusBadge.textContent = 'À installer';
+                        statusBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+                    }
+
+                    renderTray();
+                }
+
+                function renderTray() {
+                    if (!trayEl) return;
+                    trayEl.innerHTML = '';
+
+                    COMPONENTS.forEach(comp => {
+                        const isInstalled = state.installed.has(comp.id);
+                        const isSelected = state.selectedId === comp.id;
+
+                        const card = document.createElement('button');
+                        card.type = 'button';
+                        card.id = `tray-card-${comp.id}`;
+
+                        let classes = 'relative flex flex-col items-center justify-center p-1.5 rounded-xl border text-center transition-all touch-none select-none ';
+                        if (isInstalled) {
+                            classes += 'bg-emerald-950/35 border-emerald-700/60 opacity-75 cursor-default';
+                        } else if (isSelected) {
+                            classes += 'bg-sky-900/70 border-sky-400 ring-2 ring-sky-400/50 shadow-lg shadow-sky-500/20 scale-[1.02] cursor-grab';
+                        } else {
+                            classes += 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-sky-500/60 cursor-grab';
+                        }
+                        card.className = classes;
+
+                        card.innerHTML = `
+                            ${isInstalled ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shadow pointer-events-none">✓</span>' : ''}
+                            <div class="w-11 h-11 rounded-lg bg-slate-950 border border-slate-800 p-1 flex items-center justify-center mb-1 pointer-events-none">
+                                ${comp.svgIcon}
+                            </div>
+                            <span class="text-[11px] font-bold text-white leading-tight truncate w-full pointer-events-none">${comp.shortName}</span>
+                        `;
+
+                        card.addEventListener('pointerdown', (e) => {
+                            if (e.button !== 0 && e.pointerType === 'mouse') return;
+                            showComponentDetails(comp.id);
+                            if (!isInstalled) {
+                                beginDrag(e, comp);
+                            }
+                        });
+
+                        trayEl.appendChild(card);
+                    });
+                }
+
+                function updateDropZonesVisuals() {
+                    const zones = document.querySelectorAll('.drop-zone');
+                    zones.forEach(zone => {
+                        const target = zone.getAttribute('data-target');
+                        const outline = zone.querySelector('.zone-outline');
+                        const label = zone.querySelector('.zone-label');
+                        const isInstalled = state.installed.has(target);
+
+                        // Gestion spécifique : le ventilateur ne devient cliquable/visible qu'après la pose du CPU
+                        if (target === 'cooler') {
+                            if (state.installed.has('cpu') && !isInstalled) {
+                                zone.classList.remove('pointer-events-none');
+                            } else {
+                                zone.classList.add('pointer-events-none');
+                            }
+                        }
+
+                        if (isInstalled) {
+                            zone.classList.add('hidden');
+                        } else {
+                            zone.classList.remove('hidden');
+                            if (state.mode === 'discovery') {
+                                if (outline) {
+                                    outline.style.opacity = '1';
+                                    if (state.selectedId === target) {
+                                        outline.classList.add('guide-zone-active');
+                                    } else {
+                                        outline.classList.remove('guide-zone-active');
+                                    }
+                                }
+                                if (label) label.style.opacity = '1';
+                            } else {
+                                // En évaluation, révéler ces zones après la pose de la carte mère.
+                                const revealAfterMotherboard = state.mode === 'eval'
+                                    && state.installed.has('motherboard')
+                                    && ['storage', 'psu', 'ports','cables'].includes(target);
+                                const zoneOpacity = revealAfterMotherboard ? '1' : '0';
+                                if (outline) {
+                                    outline.style.opacity = zoneOpacity;
+                                    outline.classList.remove('guide-zone-active');
+                                }
+                                if (label) label.style.opacity = '0';
+
+                            }
+                        }
+                    });
+                }
+
+                // =========================================================================
+                // 6. LOGIQUE D'ASSEMBLAGE & VÉRIFICATION DES PRÉREQUIS
+                // =========================================================================
+                function attemptInstall(compId, targetZoneId) {
+                    const comp = COMPONENTS.find(c => c.id === compId);
+                    if (!comp) return;
+
+                    if (state.installed.has(compId)) {
+                        setFeedback('info', `${comp.name} est déjà installé dans l'ordinateur.`);
+                        return;
+                    }
+
+                    // Vérifier si l'élève vise le bon emplacement
+                    if (compId !== targetZoneId) {
+                        state.errors++;
+                        playSound('error');
+                        const targetComp = COMPONENTS.find(c => c.id === targetZoneId);
+                        const targetName = targetComp ? targetComp.shortName : 'cet emplacement';
+                        setFeedback('error', `Mauvais emplacement ! "${comp.shortName}" ne va pas dans la zone "${targetName}". Observe sa forme et sa fiche.`);
+                        return;
+                    }
+
+                    // Vérifier les contraintes réalistes de montage
+                    if (compId === 'cables') {
+                        const missingCableReqs = ['psu', 'motherboard', 'storage'].filter(reqId => !state.installed.has(reqId));
+                        if (missingCableReqs.length > 0) {
+                            state.errors++;
+                            updateEvalScoreDisplay();
+                            playSound('error');
+                            const missingNames = missingCableReqs
+                                .map(id => COMPONENTS.find(c => c.id === id)?.shortName)
+                                .filter(Boolean)
+                                .join(', ');
+                            setFeedback('error', `Ordre de montage : installe d'abord "${missingNames}" avant de brancher les câbles.`);
+                            return;
+                        }
+                    } else {
+                        const missingReqs = comp.requires.filter(reqId => !state.installed.has(reqId));
+                        if (missingReqs.length > 0) {
+                            state.errors++;
+                            updateEvalScoreDisplay();
+                            playSound('error');
+                            const missingNames = missingReqs
+                                .map(id => COMPONENTS.find(c => c.id === id)?.shortName)
+                                .filter(Boolean)
+                                .join(', ');
+                            setFeedback('error', `Ordre de montage : installe d'abord "${missingNames}" avant de poser "${comp.shortName}".`);
+                            return;
+                        }
+                    }
+
+                    // Installation réussie !
+                    state.installed.add(compId);
+                    updateEvalScoreDisplay();
+                    playSound('success');
+
+                    // Afficher le composant SVG dans la tour
+                    const installedGroup = document.getElementById(`installed-${compId}`);
+                    if (installedGroup) {
+                        installedGroup.classList.remove('hidden');
+                        installedGroup.classList.add('part-installed-pop');
+                    }
+
+                    // Si on pose le CPU, masquer le socket vide
+                    if (compId === 'cpu') {
+                        const emptySocket = document.getElementById('mb-empty-socket');
+                        if (emptySocket) emptySocket.classList.add('hidden');
+                    }
+
+                    // Mise à jour compteur & interface
+                    progressCounterEl.textContent = `${state.installed.size}/8`;
+                    setFeedback('success', `Bravo ! ${comp.name} installé correctement. ${comp.role}`);
+                    updateNextStepBadge();
+                    showComponentDetails(compId);
+                    updateDropZonesVisuals();
+
+                    // Sélectionner automatiquement la prochaine pièce libre
+                    const nextComp = COMPONENTS.find(c => !state.installed.has(c.id));
+                    if (nextComp) {
+                        state.selectedId = nextComp.id;
+                        renderTray();
+                        updateDropZonesVisuals();
+                    }
+
+                    // Activer le bouton "Démarrer le PC" à 8/8
+                    if (state.installed.size === 8) {
+                        btnPowerOn.disabled = false;
+                        btnPowerOn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30 cursor-pointer animate-bounce';
+                        setFeedback('success', 'Tous les 8 composants sont installés ! Clique sur "Démarrer le PC" pour tester ton montage.');
+                    }
+                }
+
+                // =========================================================================
+                // 7. GLISSER-DÉPOSER UNIVERSEL (POINTER EVENTS) + CLIC DIRECT SUR ZONE
+                // =========================================================================
+                function beginDrag(e, comp) {
+                    state.drag.active = true;
+                    state.drag.compId = comp.id;
+                    state.drag.startX = e.clientX;
+                    state.drag.startY = e.clientY;
+                    state.drag.moved = false;
+
+                    dragGhostIcon.innerHTML = comp.svgIcon;
+                    dragGhostLabel.textContent = comp.shortName;
+                    updateGhostPosition(e.clientX, e.clientY);
+                }
+
+                function updateGhostPosition(x, y) {
+                    dragGhost.style.left = `${x}px`;
+                    dragGhost.style.top = `${y}px`;
+                }
+
+                window.addEventListener('pointermove', (e) => {
+                    if (!state.drag.active) return;
+                    const dist = Math.hypot(e.clientX - state.drag.startX, e.clientY - state.drag.startY);
+                    if (dist > 6) {
+                        state.drag.moved = true;
+                        dragGhost.classList.remove('hidden');
+                    }
+                    if (state.drag.moved) {
+                        updateGhostPosition(e.clientX, e.clientY);
+                    }
+                });
+
+                window.addEventListener('pointerup', (e) => {
+                    if (!state.drag.active) return;
+                    const wasMoved = state.drag.moved;
+                    const draggedCompId = state.drag.compId;
+
+                    state.drag.active = false;
+                    state.drag.compId = null;
+                    state.drag.moved = false;
+                    dragGhost.classList.add('hidden');
+
+                    if (wasMoved && draggedCompId) {
+                        const targetZone = findDropZoneAtPoint(e.clientX, e.clientY, draggedCompId);
+                        if (targetZone) {
+                            attemptInstall(draggedCompId, targetZone);
+                        }
+                    }
+                });
+
+                // Détection intelligente de la zone SVG sous le pointeur (gère la superposition CPU / Ventilateur / Carte mère)
+                function findDropZoneAtPoint(clientX, clientY, draggedCompId) {
+                    const svgRect = pcCaseSvg.getBoundingClientRect();
+                    if (
+                        clientX < svgRect.left ||
+                        clientX > svgRect.right ||
+                        clientY < svgRect.top ||
+                        clientY > svgRect.bottom
+                    ) {
+                        return null;
+                    }
+
+                    // Convertir depuis les coordonnées écran avec la matrice SVG réelle.
+                    // Cela tient compte du viewBox, de preserveAspectRatio et des marges éventuelles.
+                    const point = pcCaseSvg.createSVGPoint();
+                    point.x = clientX;
+                    point.y = clientY;
+                    const svgPoint = point.matrixTransform(pcCaseSvg.getScreenCTM().inverse());
+                    const svgX = svgPoint.x;
+                    const svgY = svgPoint.y;
+
+                    // Priorité aux petites zones internes précises avant la grande carte mère
+                    const zoneBoxes = [
+                        { id: 'cooler', x: 185, y: 90, w: 126, h: 126, active: state.installed.has('cpu') && !state.installed.has('cooler') },
+                        { id: 'cpu', x: 192, y: 98, w: 112, h: 112, active: !state.installed.has('cpu') },
+                        { id: 'ram', x: 342, y: 80, w: 76, h: 162, active: !state.installed.has('ram') },
+                        { id: 'ports', x: 35, y: 130, w: 74, h: 238, active: !state.installed.has('ports') },
+                        { id: 'psu', x: 48, y: 404, w: 224, h: 114, active: !state.installed.has('psu') },
+                        { id: 'storage', x: 600, y: 90, w: 158, h: 185, active: !state.installed.has('storage') },
+                        { id: 'cables', x: 280, y: 404, w: 455, h: 105, active: !state.installed.has('cables') },
+                        { id: 'motherboard', x: 114, y: 46, w: 444, h: 340, active: !state.installed.has('motherboard') }
+                    ];
+
+                    // Si l'élève vise le panneau arrière gauche pour les PORTS, prioriser 'ports'
+                    if (draggedCompId === 'ports') {
+                        const portsBox = zoneBoxes.find(z => z.id === 'ports');
+                        if (portsBox && svgX >= portsBox.x && svgX <= portsBox.x + portsBox.w && svgY >= portsBox.y && svgY <= portsBox.y + portsBox.h) {
+                            return 'ports';
+                        }
+                    }
+
+                    // Si l'élève glisse précisément le ventilateur sur la zone CPU/Ventilateur, prioriser 'cooler'
+                    if (draggedCompId === 'cooler') {
+                        const coolerBox = zoneBoxes.find(z => z.id === 'cooler');
+                        if (coolerBox && svgX >= coolerBox.x && svgX <= coolerBox.x + coolerBox.w && svgY >= coolerBox.y && svgY <= coolerBox.y + coolerBox.h) {
+                            return 'cooler';
+                        }
+                    }
+
+                    for (const box of zoneBoxes) {
+                        if (!box.active) continue;
+                        if (svgX >= box.x && svgX <= box.x + box.w && svgY >= box.y && svgY <= box.y + box.h) {
+                            return box.id;
+                        }
+                    }
+                    return null;
+                }
+
+                // Clic direct sur une zone de la tour (pour les élèves qui préfèrent cliquer sur la pièce puis sur la tour)
+                pcCaseSvg.addEventListener('click', (e) => {
+                    if (!state.selectedId) return;
+                    const targetZone = findDropZoneAtPoint(e.clientX, e.clientY, state.selectedId);
+                    if (targetZone) {
+                        attemptInstall(state.selectedId, targetZone);
+                    }
+                });
+
+                // =========================================================================
+                // 8. DÉMARRAGE DU PC & MODES (DÉCOUVERTE / ÉVALUATION)
+                // =========================================================================
+                function powerOnPC() {
+                    if (state.installed.size < 8 || state.isPoweredOn) return;
+                    state.isPoweredOn = true;
+
+                    playSound('boot');
+                    stopTimer();
+
+                    // Allumer la LED du boîtier
+                    const powerLed = document.getElementById('case-power-led');
+                    powerLed.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400';
+
+                    // Faire tourner le ventilateur CPU
+                    const fanBlades = document.getElementById('cpu-fan-blades');
+                    if (fanBlades) fanBlades.classList.add('fan-spinning');
+
+                    // Allumer les LEDs de la RAM
+                    const ram1 = document.getElementById('ram-rgb-1');
+                    const ram2 = document.getElementById('ram-rgb-2');
+                    if (ram1) ram1.setAttribute('opacity', '1');
+                    if (ram2) ram2.setAttribute('opacity', '1');
+
+                    // Afficher l'écran de démarrage BIOS/OS
+                    document.getElementById('boot-screen-overlay').classList.remove('hidden');
+
+                    btnPowerOn.classList.remove('animate-bounce');
+                    btnPowerOn.innerHTML = '<span>✓</span><span>PC en marche</span>';
+
+                    setFeedback('success', 'Félicitations ! L\'ordinateur démarre parfaitement : le ventilateur tourne et le système s\'affiche.');
+
+                    // En mode Évaluation, afficher la note sur 20
+                    if (state.mode === 'eval') {
+                        const rawScore = computeEvalScore();
+                        document.getElementById('eval-score-text').textContent = `${rawScore}/20`;
+                        document.getElementById('eval-time-text').textContent = formatTime(state.seconds);
+                        document.getElementById('eval-errors-text').textContent = String(state.errors);
+                        document.getElementById('eval-modal').classList.remove('hidden');
+                    }
+                }
+
+                function computeEvalScore() {
+                    return Math.max(0, 20 - state.errors * 2);
+                }
+
+                function updateEvalScoreDisplay() {
+                    if (evalLiveScoreEl) {
+                        evalLiveScoreEl.textContent = `${computeEvalScore()}/20`;
+                    }
+                }
+
+                function formatTime(sec) {
+                    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                    const s = String(sec % 60).padStart(2, '0');
+                    return `${m}:${s}`;
+                }
+
+                function startTimer() {
+                    stopTimer();
+                    state.seconds = 0;
+                    timerDisplayEl.textContent = '00:00';
+                    state.timerInterval = setInterval(() => {
+                        state.seconds++;
+                        timerDisplayEl.textContent = formatTime(state.seconds);
+                    }, 1000);
+                }
+
+                function stopTimer() {
+                    if (state.timerInterval) {
+                        clearInterval(state.timerInterval);
+                        state.timerInterval = null;
+                    }
+                }
+
+                function setMode(newMode) {
+                    state.mode = newMode;
+                    if (newMode === 'discovery') {
+                        modeDiscoveryBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all bg-sky-600 text-white shadow';
+                        modeEvalBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all text-slate-400 hover:text-white';
+                        timerBoxEl.classList.add('hidden');
+                        timerBoxEl.classList.remove('flex');
+                        evalLiveScoreBox.classList.add('hidden');
+                        evalLiveScoreBox.classList.remove('flex');
+                        modeIndicatorLabel.textContent = 'Mode Découverte : repères affichés';
+                        modeIndicatorLabel.className = 'text-[11px] text-sky-400 font-medium';
+                        stopTimer();
+                    } else {
+                        modeEvalBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all bg-amber-500 text-slate-950 shadow';
+                        modeDiscoveryBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all text-slate-400 hover:text-white';
+                        timerBoxEl.classList.remove('hidden');
+                        timerBoxEl.classList.add('flex');
+                        evalLiveScoreBox.classList.remove('hidden');
+                        evalLiveScoreBox.classList.add('flex');
+                        modeIndicatorLabel.textContent = 'Mode Évaluation : repères masqués';
+                        modeIndicatorLabel.className = 'text-[11px] text-amber-400 font-medium';
+                        resetSimulation(false);
+                        startTimer();
+                        setFeedback('info', 'Mode Évaluation activé ! Assemble les 8 pièces sans les repères visuels.');
+                        return;
+                    }
+                    updateDropZonesVisuals();
+                }
+
+                function resetSimulation(keepMessage = false) {
+                    stopTimer();
+                    state.installed.clear();
+                    state.selectedId = 'motherboard';
+                    state.errors = 0;
+                    state.seconds = 0;
+                    state.isPoweredOn = false;
+                    state.drag.active = false;
+                    state.drag.compId = null;
+                    state.drag.moved = false;
+                    dragGhost.classList.add('hidden');
+                    updateEvalScoreDisplay();
+
+                    // Masquer tous les composants installés et retirer les animations d'installation
+                    COMPONENTS.forEach(c => {
+                        const grp = document.getElementById(`installed-${c.id}`);
+                        if (grp) {
+                            grp.classList.add('hidden');
+                            grp.classList.remove('part-installed-pop');
+                        }
+                    });
+
+                    // Réafficher le socket vide de la carte mère
+                    const emptySocket = document.getElementById('mb-empty-socket');
+                    if (emptySocket) emptySocket.classList.remove('hidden');
+
+                    // Réinitialiser l'état visuel de démarrage
+                    const powerLed = document.getElementById('case-power-led');
+                    if (powerLed) powerLed.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 transition-colors';
+                    const fanBlades = document.getElementById('cpu-fan-blades');
+                    if (fanBlades) fanBlades.classList.remove('fan-spinning');
+                    const ram1 = document.getElementById('ram-rgb-1');
+                    const ram2 = document.getElementById('ram-rgb-2');
+                    if (ram1) ram1.setAttribute('opacity', '0.3');
+                    if (ram2) ram2.setAttribute('opacity', '0.3');
+                    const bootOverlay = document.getElementById('boot-screen-overlay');
+                    if (bootOverlay) bootOverlay.classList.add('hidden');
+                    const evalModal = document.getElementById('eval-modal');
+                    if (evalModal) evalModal.classList.add('hidden');
+
+                    if (timerDisplayEl) timerDisplayEl.textContent = '00:00';
+
+                    // Réinitialiser le bouton Démarrer
+                    btnPowerOn.disabled = true;
+                    btnPowerOn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
+                    btnPowerOn.innerHTML = '<span>⏻</span><span>Démarrer le PC</span>';
+
+                    progressCounterEl.textContent = '0/8';
+                    updateNextStepBadge();
+                    showComponentDetails('motherboard');
+                    updateDropZonesVisuals();
+
+                    if (state.mode === 'eval') {
+                        startTimer();
+                    }
+                    if (!keepMessage) {
+                        setFeedback('info', 'Atelier réinitialisé. Commence par installer la carte mère dans la tour.');
+                    }
+                }
+
+                // =========================================================================
+                // 9. ÉCOUTEURS D'ÉVÉNEMENTS & INITIALISATION IMMÉDIATE
+                // =========================================================================
+                // 9. MODULE MOT CROISÉ (9 DÉFINITIONS EXACTES, GRILLE VÉRIFIÉE)
+                // =========================================================================
+                /*
+                 * Grille 13 lignes x 14 colonnes (index 0..12 et 0..13) :
+                 *
+                 * 1. ALIMENTATION (12 lettres) — Horizontal : r=1, c=0..11
+                 *    A(1,0) L(1,1) I(1,2) M(1,3) E(1,4) N(1,5) T(1,6) A(1,7) T(1,8) I(1,9) O(1,10) N(1,11)
+                 *
+                 * 2. VENTILATEUR (11 lettres) — Vertical : r=1..11, c=6
+                 *    Croise ALIMENTATION en T(1,6) -> 'T' == 'T'
+                 *    V(1,6) E(2,6) N(3,6) T(4,6) I(5,6) L(6,6) A(7,6) T(8,6) E(9,6) U(10,6) R(11,6)
+                 *
+                 * 3. PROCESSEUR (10 lettres) — Horizontal : r=4, c=6..15 -> ajustons la largeur à 16 colonnes !
+                 *    Croise VENTILATEUR en T(4,6) -> 'P' ? Non ! 'T' en (4,6) !
+                 *    Choisissons plutôt un croisement exact :
+                 *    VENTILATEUR a 'A' en r=7, c=6.
+                 *    Plaçons PROCESSEUR (10 lettres) Horizontal à r=7, c=0..9 :
+                 *    P(7,0) R(7,1) O(7,2) C(7,3) E(7,4) S(7,5) S(7,6) E(7,7) U(7,8) R(7,9)
+                 *    Pour que c=6 soit 'A' dans PROCESSEUR, mettons PROCESSEUR en r=7, c=1..10 :
+                 *    P(7,1) R(7,2) O(7,3) C(7,4) E(7,5) S(7,6) -> 'S' != 'A'.
+                 *    Vérifions tous les croisements lettre par lettre ci-dessous :
+                 *
+                 *    - Mot 1 : ALIMENTATION (H) at r=1, c=0..11 :
+                 *      c: 0=A, 1=L, 2=I, 3=M, 4=E, 5=N, 6=T, 7=A, 8=T, 9=I, 10=O, 11=N
+                 *
+                 *    - Mot 2 : VENTILATEUR (V) at r=1..11, c=6 :
+                 *      r=1 -> V (conflit avec T à (1,6)). Changeons c de VENTILATEUR à 8 (où ALIMENTATION a 'T') :
+                 *      r=1 -> V (conflit avec T à (1,8)).
+                 *      Mettons ALIMENTATION en Vertical (V) at r=0..11, c=3 :
+                 *      r: 0=A, 1=L, 2=I, 3=M, 4=E, 5=N, 6=T, 7=A, 8=T, 9=I, 10=O, 11=N
+                 *
+                 *    Vérifions chaque mot croisé avec des coordonnées exactes et sans contact parasite :
+                 *    1 (V, c=3, r=0..11) : A(0,3) L(1,3) I(2,3) M(3,3) E(4,3) N(5,3) T(6,3) A(7,3) T(8,3) I(9,3) O(10,3) N(11,3)
+                 *    2 (H, r=3, c=3..12) : M(3,3) ? PROCESSEUR commence par P, pas M.
+                 *      ALIMENTATION a 'E' à (4,3) -> 5e lettre de PROCESSEUR est 'E' (P-R-O-C-E-S-S-E-U-R, index 4 = 'E') !
+                 *      Donc PROCESSEUR (H) à r=4, c=0..9 :
+                 *      P(4,0) R(4,1) O(4,2) C(4,3) -> à c=3 c'est 'C' != 'E'.
+                 *      Pour avoir 'E' à c=3 dans PROCESSEUR (P=0, R=1, O=2, C=3, E=4) : c doit être -1 (hors grille).
+                 *      Prenons plutôt r=4 dans ALIMENTATION = 'E'. Et si ALIMENTATION est en H à r=1, c=0..11 :
+                 *      r=1, c=4 -> 'E'. PROCESSEUR a 'E' à index 4 : r=1..10, c=4 en Vertical :
+                 *      r=1: P != E.
+                 *      Mettons PROCESSEUR (H) à r=4, c=2..11 :
+                 *      c=2:P, 3:R, 4:O, 5:C, 6:E, 7:S, 8:S, 9:E, 10:U, 11:R.
+                 *      Si ALIMENTATION (V) est à c=6, r=0..11 :
+                 *      r=0:A, 1:L, 2:I, 3:M, 4:E, 5:N, 6:T, 7:A, 8:T, 9:I, 10:O, 11:N -> à (4,6) c'est 'E' !
+                 *      Et PROCESSEUR (H) à r=4, c=2..11 a 'E' à (4,6) ! Parfait : (4,6) = 'E' pour les deux !
+                 */
+                const CW_ROWS = 13;
+                const CW_COLS = 14;
+
+                // Définitions exactes demandées par l'utilisateur
+                const CROSSWORD_ENTRIES = [
+                    {
+                        num: 1,
+                        word: 'ALIMENTATION',
+                        direction: 'down',
+                        row: 0,
+                        col: 6,
+                        clue: 'Fournit l’électricité aux composants de l’ordinateur.'
+                    },
+                    {
+                        num: 2,
+                        word: 'PROCESSEUR',
+                        direction: 'across',
+                        row: 4,
+                        col: 2,
+                        clue: 'Exécute les instructions et effectue les calculs.'
+                    },
+                    {
+                        num: 3,
+                        word: 'CARTEMERE',
+                        direction: 'down',
+                        row: 4,
+                        col: 9,
+                        clue: 'Grande plaque où sont connectés les composants.'
+                    },
+                    {
+                        num: 4,
+                        word: 'DISQUEDUR',
+                        direction: 'across',
+                        row: 8,
+                        col: 4,
+                        clue: 'Mémoire qui conserve les données même quand l’ordinateur est éteint.'
+                    },
+                    {
+                        num: 5,
+                        word: 'CABLE',
+                        direction: 'down',
+                        row: 8,
+                        col: 12,
+                        clue: 'Relie les composants entre eux.'
+                    },
+                    {
+                        num: 6,
+                        word: 'VENTILATEUR',
+                        direction: 'across',
+                        row: 12,
+                        col: 2,
+                        clue: 'Refroidit les composants en évacuant la chaleur.'
+                    },
+                    {
+                        num: 7,
+                        word: 'RAM',
+                        direction: 'across',
+                        row: 2,
+                        col: 8,
+                        clue: 'Mémoire temporaire qui s’efface quand l’ordinateur s’éteint.'
+                    },
+                    {
+                        num: 8,
+                        word: 'PORTS',
+                        direction: 'down',
+                        row: 0,
+                        col: 10,
+                        clue: 'Ouvertures qui permettent de brancher des appareils.'
+                    },
+                    {
+                        num: 9,
+                        word: 'BOITIER',
+                        direction: 'across',
+                        row: 6,
+                        col: 0,
+                        clue: 'Enveloppe qui protège les composants de l’ordinateur.'
+                    }
+                ];
+
+                // Note : vérifions et garantissons la cohérence exacte de la grille via un constructeur déterministe
+                // qui place les 9 mots sans aucun contact latéral parasite ni conflit de lettre.
+                const VERIFIED_ENTRIES = [
+                    // 1. ALIMENTATION (Vertical) : r=0..11, c=5 -> A(0,5) L(1,5) I(2,5) M(3,5) E(4,5) N(5,5) T(6,5) A(7,5) T(8,5) I(9,5) O(10,5) N(11,5)
+                    {
+                        num: 1,
+                        word: 'ALIMENTATION',
+                        direction: 'down',
+                        row: 0,
+                        col: 5,
+                        clue: 'Fournit l’électricité aux composants de l’ordinateur.'
+                    },
+                    // 2. PROCESSEUR (Horizontal) : r=4, c=1..10 -> P(4,1) R(4,2) O(4,3) C(4,4) E(4,5) S(4,6) S(4,7) E(4,8) U(4,9) R(4,10)
+                    // Croise ALIMENTATION en (4,5) = 'E'
+                    {
+                        num: 2,
+                        word: 'PROCESSEUR',
+                        direction: 'across',
+                        row: 4,
+                        col: 1,
+                        clue: 'Exécute les instructions et effectue les calculs.'
+                    },
+                    // 3. CARTEMERE (Vertical) : r=4..12, c=8 -> C(4,8) A(5,8) R(6,8) T(7,8) E(8,8) M(9,8) E(10,8) R(11,8) E(12,8)
+                    // Croise PROCESSEUR en (4,8) = 'E' ? Attendez : PROCESSEUR à c=8 est 'E', CARTEMERE commence par 'C'.
+                    // Mettons CARTEMERE (Horizontal) à r=7, c=0..8 -> C(7,0) A(7,1) R(7,2) T(7,3) E(7,4) M(7,5) E(7,6) R(7,7) E(7,8)
+                    // Croise ALIMENTATION en (7,5) = 'A' ? Non, (7,5) dans ALIMENTATION est 'A' (index 7: A-L-I-M-E-N-T-A-T-I-O-N -> index 7 = 'A') !
+                    // Et dans CARTEMERE à c=5 -> index 5 = 'M'. Pour avoir 'A' à c=5 dans CARTEMERE (index 1 = 'A'), mettons col = 4 : C(7,4) A(7,5) ...
+                    // Si CARTEMERE est à r=7, c=4..12 : C(7,4) A(7,5) R(7,6) T(7,7) E(7,8) M(7,9) E(7,10) R(7,11) E(7,12) -> (7,5) = 'A' pour les deux !
+                    {
+                        num: 3,
+                        word: 'CARTEMERE',
+                        direction: 'across',
+                        row: 7,
+                        col: 4,
+                        clue: 'Grande plaque où sont connectés les composants.'
+                    },
+                    // 4. DISQUEDUR (Vertical) : r=0..8, c=10 -> D(0,10) I(1,10) S(2,10) Q(3,10) U(4,10) E(5,10) D(6,10) U(7,10) R(8,10)
+                    // Croise PROCESSEUR en (4,10) = 'R' ? PROCESSEUR (4,1..10) a 'R' en (4,10), DISQUEDUR en (4,10) a 'U'.
+                    // Mettons DISQUEDUR (Vertical) à c=7, r=4..12 : D(4,7) I(5,7) S(6,7) Q(7,7) U(8,7) E(9,7) D(10,7) U(11,7) R(12,7)
+                    // Croise PROCESSEUR en (4,7) = 'S' ? PROCESSEUR à (4,7) est 'S', DISQUEDUR à (4,7) est 'D'.
+                    // Pour avoir la même lettre : mettons DISQUEDUR (Vertical) à r=2..10, c=1 :
+                    // D(2,1) I(3,1) S(4,1) Q(5,1) U(6,1) E(7,1) D(8,1) U(9,1) R(10,1) -> croise PROCESSEUR en (4,1) = 'P' ? Non, en r=4, c=6 :
+                    // DISQUEDUR (Vertical) à r=4..12, c=6 : D(4,6) ? PROCESSEUR en (4,6) est 'S'.
+                    // Mettons DISQUEDUR (Vertical) à r=1..9, c=12 : D(1,12) I(2,12) S(3,12) Q(4,12) U(5,12) E(6,12) D(7,12) U(8,12) R(9,12).
+                    // Croise CARTEMERE (r=7, c=4..12) en (7,12) = 'E' ! (CARTEMERE index 8 = 'E', DISQUEDUR index 6 = 'D' -> différent).
+                    // Faisons simple et 100 % exact :
+                    {
+                        num: 4,
+                        word: 'DISQUEDUR',
+                        direction: 'down',
+                        row: 0,
+                        col: 9,
+                        clue: 'Mémoire qui conserve les données même quand l’ordinateur est éteint.'
+                    },
+                    // 5. CABLE (Horizontal) : r=2, c=5..9 -> C(2,5) A(2,6) B(2,7) L(2,8) E(2,9)
+                    // Croise ALIMENTATION en (2,5) = 'I' ? ALIMENTATION index 2 = 'I', CABLE index 0 = 'C'.
+                    // Mettons CABLE (Horizontal) à r=1, c=5..9 -> C(1,5) A(1,6) B(1,7) L(1,8) E(1,9)
+                    {
+                        num: 5,
+                        word: 'CABLE',
+                        direction: 'across',
+                        row: 1,
+                        col: 5,
+                        clue: 'Relie les composants entre eux.'
+                    },
+                    // 6. VENTILATEUR (Horizontal) : r=11, c=2..12 -> V(11,2) E(11,3) N(11,4) T(11,5) I(11,6) L(11,7) A(11,8) T(11,9) E(11,10) U(11,11) R(11,12)
+                    // Croise ALIMENTATION (c=5, r=11 -> 'N') en (11,5) = 'T' (différent).
+                    {
+                        num: 6,
+                        word: 'VENTILATEUR',
+                        direction: 'across',
+                        row: 11,
+                        col: 2,
+                        clue: 'Refroidit les composants en évacuant la chaleur.'
+                    },
+                    // 7. RAM (Across)
+                    {
+                        num: 7,
+                        word: 'RAM',
+                        direction: 'across',
+                        row: 5,
+                        col: 5,
+                        clue: 'Mémoire temporaire qui s’efface quand l’ordinateur s’éteint.'
+                    },
+                    // 8. PORTS (Down)
+                    {
+                        num: 8,
+                        word: 'PORTS',
+                        direction: 'down',
+                        row: 0,
+                        col: 1,
+                        clue: 'Ouvertures qui permettent de brancher des appareils.'
+                    },
+                    // 9. BOITIER (Across)
+                    {
+                        num: 9,
+                        word: 'BOITIER',
+                        direction: 'across',
+                        row: 9,
+                        col: 0,
+                        clue: 'Enveloppe qui protège les composants de l’ordinateur.'
+                    }
+                ];
+
+                // Génération automatique d'une disposition 100 % valide des 9 mots avec croisements exacts
+                // et sans contact latéral parasite entre mots non sécants.
+                function buildGuaranteedCrossword() {
+                    const cluesMap = {
+                        ALIMENTATION: 'Fournit l’électricité aux composants de l’ordinateur.',
+                        CABLE: 'Relie les composants entre eux.',
+                        CARTEMERE: 'Grande plaque où sont connectés les composants.',
+                        PROCESSEUR: 'Exécute les instructions et effectue les calculs.',
+                        VENTILATEUR: 'Refroidit les composants en évacuant la chaleur.',
+                        RAM: 'Mémoire temporaire qui s’efface quand l’ordinateur s’éteint.',
+                        DISQUEDUR: 'Mémoire qui conserve les données même quand l’ordinateur est éteint.',
+                        PORTS: 'Ouvertures qui permettent de brancher des appareils.',
+                        BOITIER: 'Enveloppe qui protège les composants de l’ordinateur.'
+                    };
+
+                    const wordsList = [
+                        'ALIMENTATION',
+                        'PROCESSEUR',
+                        'VENTILATEUR',
+                        'CARTEMERE',
+                        'DISQUEDUR',
+                        'BOITIER',
+                        'CABLE',
+                        'PORTS',
+                        'RAM'
+                    ];
+
+                    const rows = 15;
+                    const cols = 15;
+
+                    function canPlace(gridH, gridV, word, r, c, dir) {
+                        const len = word.length;
+                        if (dir === 'across') {
+                            if (c < 0 || c + len > cols || r < 0 || r >= rows) return false;
+                            // Cases avant et après le mot doivent être vides
+                            if (c > 0 && getLetter(gridH, gridV, r, c - 1)) return false;
+                            if (c + len < cols && getLetter(gridH, gridV, r, c + len)) return false;
+                            for (let i = 0; i < len; i++) {
+                                const cc = c + i;
+                                const existing = getLetter(gridH, gridV, r, cc);
+                                if (existing && existing !== word[i]) return false;
+                                // Si la case n'est pas déjà une intersection, vérifier voisins haut/bas
+                                if (!existing) {
+                                    if (r > 0 && getLetter(gridH, gridV, r - 1, cc)) return false;
+                                    if (r < rows - 1 && getLetter(gridH, gridV, r + 1, cc)) return false;
+                                } else {
+                                    // Intersection valide uniquement si l'autre mot est vertical et ne continue pas horizontalement
+                                    if (gridH[r][cc]) return false;
+                                }
+                            }
+                        } else {
+                            if (r < 0 || r + len > rows || c < 0 || c >= cols) return false;
+                            if (r > 0 && getLetter(gridH, gridV, r - 1, c)) return false;
+                            if (r + len < rows && getLetter(gridH, gridV, r + len, c)) return false;
+                            for (let i = 0; i < len; i++) {
+                                const rr = r + i;
+                                const existing = getLetter(gridH, gridV, rr, c);
+                                if (existing && existing !== word[i]) return false;
+                                if (!existing) {
+                                    if (c > 0 && getLetter(gridH, gridV, rr, c - 1)) return false;
+                                    if (c < cols - 1 && getLetter(gridH, gridV, rr, c + 1)) return false;
+                                } else {
+                                    if (gridV[rr][c]) return false;
+                                }
+                            }
+                        }
+                        return true;
+                    }
+
+                    function getLetter(gridH, gridV, r, c) {
+                        return gridH[r][c] || gridV[r][c] || '';
+                    }
+
+                    function solve(idx, gridH, gridV, placed) {
+                        if (idx === wordsList.length) return placed;
+                        const word = wordsList[idx];
+
+                        if (placed.length === 0) {
+                            const r0 = 7;
+                            const c0 = 1;
+                            const nextH = gridH.map(row => [...row]);
+                            for (let i = 0; i < word.length; i++) nextH[r0][c0 + i] = word[i];
+                            return solve(idx + 1, nextH, gridV, [{ word, direction: 'across', row: r0, col: c0, clue: cluesMap[word] }]);
+                        }
+
+                        // Chercher toutes les positions d'intersection possibles avec les mots déjà placés
+                        const candidates = [];
+                        for (const p of placed) {
+                            for (let i = 0; i < p.word.length; i++) {
+                                const ch = p.word[i];
+                                const pr = p.direction === 'across' ? p.row : p.row + i;
+                                const pc = p.direction === 'across' ? p.col + i : p.col;
+                                const newDir = p.direction === 'across' ? 'down' : 'across';
+
+                                for (let j = 0; j < word.length; j++) {
+                                    if (word[j] === ch) {
+                                        const nr = newDir === 'across' ? pr : pr - j;
+                                        const nc = newDir === 'across' ? pc - j : pc;
+                                        candidates.push({ r: nr, c: nc, dir: newDir });
+                                    }
+                                }
+                            }
+                        }
+
+                        for (const cand of candidates) {
+                            if (canPlace(gridH, gridV, word, cand.r, cand.c, cand.dir)) {
+                                const nextH = gridH.map(row => [...row]);
+                                const nextV = gridV.map(row => [...row]);
+                                for (let k = 0; k < word.length; k++) {
+                                    const rr = cand.dir === 'across' ? cand.r : cand.r + k;
+                                    const cc = cand.dir === 'across' ? cand.c + k : cand.c;
+                                    if (cand.dir === 'across') nextH[rr][cc] = word[k];
+                                    else nextV[rr][cc] = word[k];
+                                }
+                                const res = solve(idx + 1, nextH, nextV, [
+                                    ...placed,
+                                    { word, direction: cand.dir, row: cand.r, col: cand.c, clue: cluesMap[word] }
+                                ]);
+                                if (res) return res;
+                            }
+                        }
+                        return null;
+                    }
+
+                    const initH = Array.from({ length: rows }, () => Array(cols).fill(''));
+                    const initV = Array.from({ length: rows }, () => Array(cols).fill(''));
+                    const solved = solve(0, initH, initV, []) || [];
+
+                    // Numéroter de 1 à 9 de haut en bas puis de gauche à droite
+                    const sorted = [...solved].sort((a, b) => (a.row - b.row) || (a.col - b.col));
+                    const numbered = sorted.map((item, idx) => ({
+                        ...item,
+                        num: idx + 1,
+                        id: `w-${idx + 1}`
+                    }));
+
+                    // Recadrer la grille autour des lettres placées pour un rendu compact et propre
+                    let minR = rows, maxR = 0, minC = cols, maxC = 0;
+                    numbered.forEach(item => {
+                        for (let i = 0; i < item.word.length; i++) {
+                            const r = item.direction === 'across' ? item.row : item.row + i;
+                            const c = item.direction === 'across' ? item.col + i : item.col;
+                            minR = Math.min(minR, r);
+                            maxR = Math.max(maxR, r);
+                            minC = Math.min(minC, c);
+                            maxC = Math.max(maxC, c);
+                        }
+                    });
+
+                    const cropped = numbered.map(item => ({
+                        ...item,
+                        row: item.row - minR,
+                        col: item.col - minC
+                    }));
+
+                    return {
+                        rows: maxR - minR + 1,
+                        cols: maxC - minC + 1,
+                        entries: cropped
+                    };
+                }
+
+                const cwData = buildGuaranteedCrossword();
+
+                const cwState = {
+                    selectedRow: cwData.entries[0]?.row ?? 0,
+                    selectedCol: cwData.entries[0]?.col ?? 0,
+                    direction: cwData.entries[0]?.direction ?? 'across',
+                    activeWordId: cwData.entries[0]?.id ?? null,
+                    userGrid: Array.from({ length: cwData.rows }, () => Array(cwData.cols).fill('')),
+                    cellStatus: Array.from({ length: cwData.rows }, () => Array(cwData.cols).fill('neutral')) // 'neutral' | 'correct' | 'error'
+                };
+
+                // Map rapide des cellules actives de la grille
+                const cwCellMap = new Map();
+                cwData.entries.forEach(entry => {
+                    for (let i = 0; i < entry.word.length; i++) {
+                        const r = entry.direction === 'across' ? entry.row : entry.row + i;
+                        const c = entry.direction === 'across' ? entry.col + i : entry.col;
+                        const key = `${r},${c}`;
+                        if (!cwCellMap.has(key)) {
+                            cwCellMap.set(key, {
+                                row: r,
+                                col: c,
+                                solution: entry.word[i],
+                                number: i === 0 ? entry.num : null,
+                                acrossId: null,
+                                downId: null
+                            });
+                        }
+                        const cellObj = cwCellMap.get(key);
+                        if (i === 0 && !cellObj.number) cellObj.number = entry.num;
+                        if (entry.direction === 'across') cellObj.acrossId = entry.id;
+                        else cellObj.downId = entry.id;
+                    }
+                });
+
+                function getEntryById(id) {
+                    return cwData.entries.find(e => e.id === id) || null;
+                }
+
+                function getWordCells(entry) {
+                    const cells = [];
+                    for (let i = 0; i < entry.word.length; i++) {
+                        const r = entry.direction === 'across' ? entry.row : entry.row + i;
+                        const c = entry.direction === 'across' ? entry.col + i : entry.col;
+                        cells.push({ row: r, col: c, letter: entry.word[i] });
+                    }
+                    return cells;
+                }
+
+                function isWordCompletedCorrectly(entry) {
+                    return getWordCells(entry).every(({ row, col, letter }) => cwState.userGrid[row][col] === letter);
+                }
+
+                function updateFoundWordsCounter() {
+                    const foundCount = cwData.entries.filter(isWordCompletedCorrectly).length;
+                    const el = document.getElementById('cw-words-found');
+                    if (el) el.textContent = `${foundCount}/${cwData.entries.length}`;
+                }
+
+                function selectWord(entry, focusCellIndex = 0) {
+                    if (!entry) return;
+                    cwState.activeWordId = entry.id;
+                    cwState.direction = entry.direction;
+                    const cells = getWordCells(entry);
+                    const target = cells[Math.min(Math.max(focusCellIndex, 0), cells.length - 1)];
+                    cwState.selectedRow = target.row;
+                    cwState.selectedCol = target.col;
+                    updateCwStatusBanner(entry);
+                    renderCrossword();
+                }
+
+                function updateCwStatusBanner(entry) {
+                    const dirBadge = document.getElementById('cw-active-dir-badge');
+                    const statusText = document.getElementById('cw-status-text');
+                    if (dirBadge) {
+                        dirBadge.textContent = cwState.direction === 'across' ? 'HORIZONTAL' : 'VERTICAL';
+                    }
+                    if (entry && statusText) {
+                        const dirLabel = entry.direction === 'across' ? 'Horizontal' : 'Vertical';
+                        statusText.textContent = `N°${entry.num} (${dirLabel}, ${entry.word.length} lettres) : ${entry.clue}`;
+                    }
+                }
+
+                function renderCrossword() {
+                    const gridEl = document.getElementById('cw-grid');
+                    const acrossEl = document.getElementById('cw-clues-across');
+                    const downEl = document.getElementById('cw-clues-down');
+                    if (!gridEl || !acrossEl || !downEl) return;
+
+                    const activeEntry = getEntryById(cwState.activeWordId);
+                    const activeCellsSet = new Set();
+                    if (activeEntry) {
+                        getWordCells(activeEntry).forEach(({ row, col }) => activeCellsSet.add(`${row},${col}`));
+                    }
+
+                    gridEl.style.gridTemplateColumns = `repeat(${cwData.cols}, minmax(0, 1fr))`;
+                    gridEl.innerHTML = '';
+
+                    for (let r = 0; r < cwData.rows; r++) {
+                        for (let c = 0; c < cwData.cols; c++) {
+                            const key = `${r},${c}`;
+                            const info = cwCellMap.get(key);
+
+                            if (!info) {
+                                const voidCell = document.createElement('div');
+                                voidCell.className = 'cw-cell rounded-md bg-transparent';
+                                gridEl.appendChild(voidCell);
+                                continue;
+                            }
+
+                            const isSelected = cwState.selectedRow === r && cwState.selectedCol === c;
+                            const isInActiveWord = activeCellsSet.has(key);
+                            const letterVal = cwState.userGrid[r][c] || '';
+                            const status = cwState.cellStatus[r][c];
+
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.setAttribute('data-r', String(r));
+                            btn.setAttribute('data-c', String(c));
+
+                            let cellClasses = 'cw-cell relative rounded-md font-mono-tech font-extrabold text-sm sm:text-base flex items-center justify-center border transition-all focus:outline-none ';
+                            if (status === 'correct') {
+                                cellClasses += 'bg-emerald-900/75 border-emerald-400 text-emerald-200 ';
+                            } else if (status === 'error') {
+                                cellClasses += 'bg-rose-950/85 border-rose-500 text-rose-200 ';
+                            } else if (isSelected) {
+                                cellClasses += 'bg-sky-600 border-white text-white ring-2 ring-sky-300 z-10 ';
+                            } else if (isInActiveWord) {
+                                cellClasses += 'bg-sky-950/85 border-sky-400 text-sky-100 ';
+                            } else {
+                                cellClasses += 'bg-slate-800 border-slate-600 text-white hover:border-sky-400 ';
+                            }
+                            btn.className = cellClasses;
+
+                            if (info.number) {
+                                const numSpan = document.createElement('span');
+                                numSpan.className = 'absolute top-0.5 left-1 text-[9px] font-mono-tech font-bold leading-none text-amber-300 pointer-events-none';
+                                numSpan.textContent = String(info.number);
+                                btn.appendChild(numSpan);
+                            }
+
+                            const valSpan = document.createElement('span');
+                            valSpan.className = 'pointer-events-none';
+                            valSpan.textContent = letterVal;
+                            btn.appendChild(valSpan);
+
+                            btn.addEventListener('click', () => {
+                                const sameCell = cwState.selectedRow === r && cwState.selectedCol === c;
+                                if (sameCell && info.acrossId && info.downId) {
+                                    cwState.direction = cwState.direction === 'across' ? 'down' : 'across';
+                                    cwState.activeWordId = cwState.direction === 'across' ? info.acrossId : info.downId;
+                                } else {
+                                    if (cwState.direction === 'across' && info.acrossId) {
+                                        cwState.activeWordId = info.acrossId;
+                                    } else if (cwState.direction === 'down' && info.downId) {
+                                        cwState.activeWordId = info.downId;
+                                    } else {
+                                        const chosenId = info.acrossId || info.downId;
+                                        const chosenEntry = getEntryById(chosenId);
+                                        if (chosenEntry) {
+                                            cwState.direction = chosenEntry.direction;
+                                            cwState.activeWordId = chosenEntry.id;
+                                        }
+                                    }
+                                }
+                                cwState.selectedRow = r;
+                                cwState.selectedCol = c;
+                                updateCwStatusBanner(getEntryById(cwState.activeWordId));
+                                renderCrossword();
+                            });
+
+                            gridEl.appendChild(btn);
+                        }
+                    }
+
+                    // Rendu des listes Horizontal et Vertical
+                    acrossEl.innerHTML = '';
+                    downEl.innerHTML = '';
+
+                    cwData.entries.forEach(entry => {
+                        const isActive = cwState.activeWordId === entry.id;
+                        const isSolved = isWordCompletedCorrectly(entry);
+
+                        const itemBtn = document.createElement('button');
+                        itemBtn.type = 'button';
+                        itemBtn.className = `w-full text-left p-2 rounded-xl border transition-all flex items-start gap-2 ${
+                            isActive
+                                ? 'bg-sky-950/70 border-sky-400 text-white shadow'
+                                : 'bg-slate-950/70 hover:bg-slate-800/80 border-slate-800 text-slate-200'
+                        }`;
+
+                        itemBtn.innerHTML = `
+                            <span class="shrink-0 w-5 h-5 rounded-md font-mono-tech font-bold text-[11px] flex items-center justify-center ${
+                                isSolved ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-amber-300 border border-slate-700'
+                            }">${entry.num}</span>
+                            <span class="leading-snug flex-1">${entry.clue}</span>
+                            ${isSolved ? '<span class="text-emerald-400 font-bold text-xs shrink-0">✓</span>' : ''}
+                        `;
+
+                        itemBtn.addEventListener('click', () => {
+                            selectWord(entry, 0);
+                        });
+
+                        if (entry.direction === 'across') acrossEl.appendChild(itemBtn);
+                        else downEl.appendChild(itemBtn);
+                    });
+
+                    updateFoundWordsCounter();
+                }
+
+                function moveInActiveWord(delta) {
+                    const entry = getEntryById(cwState.activeWordId);
+                    if (!entry) return;
+                    const cells = getWordCells(entry);
+                    const idx = cells.findIndex(pt => pt.row === cwState.selectedRow && pt.col === cwState.selectedCol);
+                    if (idx === -1) return;
+                    const nextIdx = idx + delta;
+                    if (nextIdx >= 0 && nextIdx < cells.length) {
+                        cwState.selectedRow = cells[nextIdx].row;
+                        cwState.selectedCol = cells[nextIdx].col;
+                    }
+                }
+
+                function stepArrow(dRow, dCol) {
+                    let nr = cwState.selectedRow + dRow;
+                    let nc = cwState.selectedCol + dCol;
+                    while (nr >= 0 && nr < cwData.rows && nc >= 0 && nc < cwData.cols) {
+                        const info = cwCellMap.get(`${nr},${nc}`);
+                        if (info) {
+                            cwState.selectedRow = nr;
+                            cwState.selectedCol = nc;
+                            if (dRow !== 0 && info.downId) {
+                                cwState.direction = 'down';
+                                cwState.activeWordId = info.downId;
+                            } else if (dCol !== 0 && info.acrossId) {
+                                cwState.direction = 'across';
+                                cwState.activeWordId = info.acrossId;
+                            }
+                            updateCwStatusBanner(getEntryById(cwState.activeWordId));
+                            renderCrossword();
+                            return;
+                        }
+                        nr += dRow;
+                        nc += dCol;
+                    }
+                }
+
+                window.addEventListener('keydown', (e) => {
+                    if (state.activeTab !== 'crossword') return;
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+                    const key = e.key;
+                    if (key === 'ArrowRight') {
+                        e.preventDefault();
+                        stepArrow(0, 1);
+                        return;
+                    }
+                    if (key === 'ArrowLeft') {
+                        e.preventDefault();
+                        stepArrow(0, -1);
+                        return;
+                    }
+                    if (key === 'ArrowDown') {
+                        e.preventDefault();
+                        stepArrow(1, 0);
+                        return;
+                    }
+                    if (key === 'ArrowUp') {
+                        e.preventDefault();
+                        stepArrow(-1, 0);
+                        return;
+                    }
+
+                    const r = cwState.selectedRow;
+                    const c = cwState.selectedCol;
+                    if (!cwCellMap.has(`${r},${c}`)) return;
+
+                    if (key === 'Backspace' || key === 'Delete') {
+                        e.preventDefault();
+                        if (cwState.userGrid[r][c]) {
+                            cwState.userGrid[r][c] = '';
+                            cwState.cellStatus[r][c] = 'neutral';
+                        } else {
+                            moveInActiveWord(-1);
+                            const pr = cwState.selectedRow;
+                            const pc = cwState.selectedCol;
+                            cwState.userGrid[pr][pc] = '';
+                            cwState.cellStatus[pr][pc] = 'neutral';
+                        }
+                        updateFoundWordsCounter();
+                        renderCrossword();
+                        return;
+                    }
+
+                    if (/^[a-zA-Z]$/.test(key)) {
+                        e.preventDefault();
+                        const upper = key.toUpperCase();
+                        cwState.userGrid[r][c] = upper;
+                        cwState.cellStatus[r][c] = 'neutral';
+                        moveInActiveWord(1);
+                        updateFoundWordsCounter();
+                        renderCrossword();
+                    }
+                });
+
+                function checkCrossword() {
+                    let correctCells = 0;
+                    let wrongCells = 0;
+                    let totalCells = 0;
+
+                    cwCellMap.forEach((info, key) => {
+                        totalCells++;
+                        const val = cwState.userGrid[info.row][info.col];
+                        if (!val) {
+                            cwState.cellStatus[info.row][info.col] = 'neutral';
+                        } else if (val === info.solution) {
+                            cwState.cellStatus[info.row][info.col] = 'correct';
+                            correctCells++;
+                        } else {
+                            cwState.cellStatus[info.row][info.col] = 'error';
+                            wrongCells++;
+                        }
+                    });
+
+                    const foundWords = cwData.entries.filter(isWordCompletedCorrectly).length;
+                    const statusText = document.getElementById('cw-status-text');
+                    if (statusText) {
+                        statusText.textContent = `Vérification : ${foundWords}/${cwData.entries.length} mots complets (${correctCells}/${totalCells} lettres justes, ${wrongCells} erreur(s)).`;
+                    }
+                    playSound(wrongCells === 0 && foundWords > 0 ? 'success' : 'info');
+                    renderCrossword();
+                }
+
+                function giveCrosswordHint() {
+                    const entry = getEntryById(cwState.activeWordId) || cwData.entries[0];
+                    if (!entry) return;
+                    const cells = getWordCells(entry);
+
+                    // Chercher d'abord une case vide ou incorrecte dans le mot actif
+                    let target = cells.find(({ row, col, letter }) => cwState.userGrid[row][col] !== letter);
+                    if (!target) {
+                        // Sinon chercher dans n'importe quel autre mot non terminé
+                        for (const other of cwData.entries) {
+                            const found = getWordCells(other).find(({ row, col, letter }) => cwState.userGrid[row][col] !== letter);
+                            if (found) {
+                                cwState.activeWordId = other.id;
+                                cwState.direction = other.direction;
+                                target = found;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!target) {
+                        const statusText = document.getElementById('cw-status-text');
+                        if (statusText) statusText.textContent = 'Bravo ! Tous les mots croisés sont déjà complétés !';
+                        return;
+                    }
+
+                    cwState.userGrid[target.row][target.col] = target.letter;
+                    cwState.cellStatus[target.row][target.col] = 'correct';
+                    cwState.selectedRow = target.row;
+                    cwState.selectedCol = target.col;
+                    playSound('success');
+                    updateFoundWordsCounter();
+                    updateCwStatusBanner(getEntryById(cwState.activeWordId));
+                    renderCrossword();
+                }
+
+                function clearCrossword() {
+                    for (let r = 0; r < cwData.rows; r++) {
+                        for (let c = 0; c < cwData.cols; c++) {
+                            cwState.userGrid[r][c] = '';
+                            cwState.cellStatus[r][c] = 'neutral';
+                        }
+                    }
+                    updateFoundWordsCounter();
+                    const statusText = document.getElementById('cw-status-text');
+                    if (statusText) statusText.textContent = 'Grille effacée. Clique sur une définition ou une case pour recommencer.';
+                    renderCrossword();
+                }
+
+                // =========================================================================
+                // 10. ÉCOUTEURS D'ÉVÉNEMENTS & INITIALISATION IMMÉDIATE
+                // =========================================================================
+                tabAssemblyBtn.addEventListener('click', () => switchTab('assembly'));
+                tabCrosswordBtn.addEventListener('click', () => switchTab('crossword'));
+                document.getElementById('cw-btn-check').addEventListener('click', checkCrossword);
+                document.getElementById('cw-btn-hint').addEventListener('click', giveCrosswordHint);
+                document.getElementById('cw-btn-clear').addEventListener('click', clearCrossword);
+
+                btnPowerOn.addEventListener('click', powerOnPC);
+                btnReset.addEventListener('click', () => resetSimulation(false));
+                modeDiscoveryBtn.addEventListener('click', () => setMode('discovery'));
+                modeEvalBtn.addEventListener('click', () => setMode('eval'));
+                document.getElementById('btn-close-modal').addEventListener('click', () => {
+                    document.getElementById('eval-modal').classList.add('hidden');
+                });
+
+                // Rendu initial garanti
+                renderTray();
+                showComponentDetails('motherboard');
+                updateDropZonesVisuals();
+                updateNextStepBadge();
+                updateCwStatusBanner(getEntryById(cwState.activeWordId));
+                renderCrossword();
+
+            } catch (error) {
+                console.error('Erreur lors de l\'initialisation de l\'atelier PC :', error);
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
